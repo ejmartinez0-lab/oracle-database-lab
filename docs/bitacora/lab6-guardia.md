@@ -6,7 +6,7 @@
 - Diagnóstico: Paso 1: SID 43 en enq: TX - row lock contention con bloqueador SID 18 (APP_ACADEMIA, módulo matriculas, acción cierre-periodo), que esperaba en PL/SQL lock timer (Idle). Paso 2: fila bloqueada en ACA_ESTUDIANTES, archivo 1024, bloque 780, fila 7. Paso 3: SID 18 con el TX 655382/813 en lmode 6 y block 1, SID 43 pidiéndolo (request 6). Paso 4: transacción iniciada a las 17:37:54 con 1 bloque y 1 registro de undo. Servicios arrancados y ninguna cuenta bloqueada.
 - Causa raíz: Una sesión de la aplicación mantuvo una transacción con un UPDATE sin confirmar mientras esperaba, y retuvo el bloqueo de la fila que secretaría necesitaba. La base funcionaba; el problema fue una transacción abierta sin límite de tiempo en un proceso de negocio.
 - Intervención: ALTER SYSTEM KILL SESSION '18,49214' IMMEDIATE como SYSDBA en FREEPDB1. Era la más pequeña: CANCEL SQL no servía porque la sesión no ejecutaba SQL y su transacción habría seguido abierta, y terminar solo esa sesión deshacía un registro de undo sin tocar la instancia. Salió ORA-00031 transitorio.
-- Validación: Diagnóstico de las 17:39:32 sin esperas, bloqueos ni transacción; el alumno 101 quedó ACTIVO y 0 sesiones del módulo matriculas (08-validacion-inc1).
+- Validación: Diagnóstico de las 17:39:32 sin esperas, bloqueos ni transacción; el alumno 101 quedó ACTIVO y 0 sesiones del módulo matriculas (diagnóstico 08-diagnostico-inc1-despues).
 - Acción preventiva: Pedir al dueño de cierre-periodo que confirme o deshaga antes de esperar, y vigilar en la lista de turno las transacciones abiertas durante más de unos minutos, además de las sesiones bloqueadas.
 
 ## INC-602 · La aplicación no conecta (ORA-12514)
