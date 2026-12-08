@@ -1,0 +1,26 @@
+== EVIDENCIA alumno=E014 hora=2026-12-08T17:43:56Z origen=08-diagnostico
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-07T00:07:58 scn=5762582
+== 1. ¿Quién espera, en qué y por culpa de quién? ==
+== 2. ¿Por qué fila exacta? ==
+== 3. Los bloqueos: quién TIENE el TX (lmode 6, block 1) y quién lo PIDE (request 6) ==
+== 4. ¿Cuánto trabajo se desharía si se termina al bloqueador? ==
+== 5. ASH lo guardó segundo a segundo (aunque el bloqueo ya no exista, esto queda) ==
+
+T          SID EVENT                           BLOQ
+-------- ----- ------------------------------ -----
+17:39:25    43 enq: TX - row lock contention     18
+17:39:24    43 enq: TX - row lock contention     18
+17:39:23    43 enq: TX - row lock contention     18
+17:39:22    43 enq: TX - row lock contention     18
+17:39:21    43 enq: TX - row lock contention     18
+== 6. Servicios: ¿están arrancados todos los que existen? (NO = existe, pero el listener no lo anuncia) ==
+
+    CON_ID NAME             ARRANCADO
+---------- ---------------- ---------
+         3 FREEPDB1         SI       
+         3 academia_app     SI       
+== 7. Cuentas que no son de Oracle y no están OPEN (LOCKED = a mano; LOCKED(TIMED) = intentos fallidos) ==
+
+    CON_ID USERNAME      ACCOUNT_STATUS   BLOQUEO          PROFILE       INTENTOS_PERMITIDOS
+---------- ------------- ---------------- ---------------- ------------- -------------------
+         3 APP_ACADEMIA  LOCKED           2026-12-08 17:43 DEFAULT       10                 
