@@ -7,7 +7,7 @@ Evidencia: docs/bitacora/lab6/evidencia/script/20261206T235832Z_01-turno.script.
 Respuesta: En la Parte B salieron 4 errores ORA en las últimas 24 h y los 4 eran ORA-00800 ("soft external error, Set Priority Failed" de LGWR, traza FREE_lgwr_116.trc). Es ruido conocido de los contenedores Linux: Oracle no puede subir la prioridad de LGWR. El número solo no es una alarma porque hay que compararlo con una línea base y con la causa: 4 errores del mismo tipo conocido es lo normal en este entorno, pero si mañana fueran 40 o apareciera otro código, ahí sí habría que mirar. La lista de turno solo devuelve el recuento; soy yo quien lo compara con mi línea base.
 
 ### 2. ¿A qué hora empieza y cuánto dura la ventana de mantenimiento de un miércoles? ¿Qué tareas automáticas corren en ella?
-Evidencia: docs/bitacora/lab6/evidencia/spool/*_01-automatizacion.spool.log, WEDNESDAY_WINDOW: freq=daily;byday=WED;byhour=22;byminute=0 (4 horas, TRUE)
+Evidencia: docs/bitacora/lab6/evidencia/spool/20261206T235846Z_01-automatizacion.spool.log, WEDNESDAY_WINDOW: freq=daily;byday=WED;byhour=22;byminute=0 (4 horas, TRUE)
 Tareas AutoTask (STATUS ENABLED): auto optimizer stats collection, auto space advisor, sql tuning advisor
 Respuesta: La ventana del miércoles empieza a las 22:00 y dura 4 horas, así que termina a las 02:00 del jueves. En ella corren las tres tareas de AutoTask que están habilitadas: la recolección automática de estadísticas del optimizador, el asesor de espacio (auto space advisor) y el asesor de tuning de SQL (sql tuning advisor). La ventana está marcada como TRUE, o sea que está activa y se repite todos los miércoles a esa hora. Oracle lanza estas tareas solo dentro de la ventana, sin que tenga que programarlas a mano.
 
