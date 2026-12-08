@@ -27,10 +27,10 @@ Respuesta: Tras el reinicio sin SAVE STATE, C##OPS_RO se encontró con un ORA-01
 En mi ejecución la sesión de la aplicación fue SID 210, SERIAL# 40167, SPID 151845 y evento PL/SQL lock timer, en el contenedor 3 (20261208T172508Z_03-sesiones.script.log). El SPID es un proceso de Linux dentro del contenedor, en estado S (sleeping), con 187 312 kB de memoria residente. USERNAME solo dice APP_ACADEMIA, igual para todas sus sesiones. MODULE (matriculas), ACTION (cierre-periodo) y CLIENT_IDENTIFIER (ana.garcia@ucam) añaden qué parte de la aplicación trabaja, qué tarea ejecuta y para quién; además el servicio academia_app dice por dónde entró.
 
 ### 7.
-Antes de intervenir, la sesión 210 tenía una transacción con 1 bloque y 1 registro de undo, iniciada a las 17:25:08. Tras CANCEL SQL '210,40167' la consulta TRANSACCIONES_ABIERTAS_DE_LA_APP dio 1: se canceló la llamada en curso (ORA-01013 en la sesión) pero la transacción siguió abierta. Tras KILL SESSION '210,40167' IMMEDIATE (con ORA-00031, sesión marcada para terminar) el log muestra SESIONES_APP_VIVAS = 0, es decir, no queda sesión ni transacción de la aplicación. La fila 101 quedó ACTIVO porque el UPDATE sin confirmar se deshizo al terminar la sesión; terminar una sesión nunca confirma su trabajo.
+Antes de intervenir, la sesión 210 tenía una transacción con 1 bloque y 1 registro de undo, iniciada a las 17:25:08. Tras CANCEL SQL '210,40167' la consulta TRANSACCIONES_ABIERTAS_DE_LA_APP dio 1: se canceló la llamada en curso (ORA-01013 en la sesión) pero la transacción siguió abierta. Tras KILL SESSION '210,40167' IMMEDIATE (con ORA-00031, sesión marcada para terminar) el log muestra SESIONES_APP_VIVAS = 0, es decir, no queda sesión ni transacción de la aplicación. La fila 101 quedó ACTIVO porque el UPDATE sin confirmar se deshizo al terminar la sesión; terminar una sesión nunca confirma su trabajo. Evidencia: docs/bitacora/lab6/evidencia/script/20261208T172508Z_03-sesiones.script.log.
 
 ### 8.
-En mi imagen common_user_prefix es C##. Una cuenta común debe llevar ese prefijo (C##OPS_RO); APP_ACADEMIA es local (COMMON=NO) y por eso no lo lleva.
+En mi imagen common_user_prefix es C##. Una cuenta común debe llevar ese prefijo (C##OPS_RO); APP_ACADEMIA es local (COMMON=NO) y por eso no lo lleva. Evidencia: docs/bitacora/lab6/evidencia/script/20261208T172508Z_03-cuenta-app.script.log.
 
 ### 9.
 Mis cifras (20261208T172738Z_04-tres-miradas.script.log):
@@ -60,7 +60,7 @@ Antes del DELETE: 20 000 filas, 2 944 bloques, 23 MB. Tras el DELETE de 18 000: 
 Mi perfil DEFAULT: FAILED_LOGIN_ATTEMPTS 10, PASSWORD_LIFE_TIME 180, PASSWORD_GRACE_TIME 7, PASSWORD_LOCK_TIME 1, INACTIVE_ACCOUNT_TIME 365, reutilización UNLIMITED y PASSWORD_VERIFY_FUNCTION NULL (20261208T173250Z_06-gobierno-acceso.script.log). En PRF_PERSONAS: 3 intentos fallidos en vez de 10, porque una persona que se equivoca tres veces es raro y a partir de ahí puede ser alguien probando contraseñas; y función de verificación ora12c, porque DEFAULT no exige complejidad y con ella "corta" dio ORA-28003.
 
 ### 16.
-Ana lee ACA_MATRICULAS (60 000 filas) y ACA_ESTUDIANTES (20 000) por el privilegio de esquema SELECT ANY TABLE ON SCHEMA ADMIN_ACADEMIA que tiene ROL_LECTURA_ACADEMIA, incluido en ROL_SECRETARIA_ACADEMIA. Al cambiar el nombre de un alumno obtuvo ORA-41900: missing UPDATE privilege on ADMIN_ACADEMIA.ACA_ESTUDIANTES, porque solo tiene UPDATE sobre la columna ESTADO.
+Ana lee ACA_MATRICULAS (60 000 filas) y ACA_ESTUDIANTES (20 000) por el privilegio de esquema SELECT ANY TABLE ON SCHEMA ADMIN_ACADEMIA que tiene ROL_LECTURA_ACADEMIA, incluido en ROL_SECRETARIA_ACADEMIA. Al cambiar el nombre de un alumno obtuvo ORA-41900: missing UPDATE privilege on ADMIN_ACADEMIA.ACA_ESTUDIANTES, porque solo tiene UPDATE sobre la columna ESTADO. Evidencia: docs/bitacora/lab6/evidencia/script/20261208T173251Z_06-probar-acceso.script.log.
 
 ### 17.
 Con la columna nueva TELEFONO no se invalidó nada: Oracle guarda dependencias por columna y nadie la usaba. Al ampliar EMAIL_INSTITUCIONAL se invalidó solo V_CONTACTO_LAB6. Al ampliar NOMBRES se invalidaron V_ACTIVOS_LAB6 y F_TOTAL_ACTIVOS_LAB6, además de V_CONTACTO_LAB6, que ya estaba inválida. La cadena es la función sobre V_ACTIVOS_LAB6 y esta sobre ACA_EST_LAB6 (20261208T173535Z_07-objetos.script.log).
