@@ -33,3 +33,39 @@ CÓMO SE RELLENA (léelo y borra este comentario si quieres; el script de evalua
 - Propósito: obtener contraseñas aleatorias que cumplan los requisitos del enunciado sin escribirlas en el chat ni en el repositorio
 - Qué hace: El script usa el módulo secrets de Python para generar dos contraseñas aleatorias de 16 caracteres, mezclando mayúsculas, minúsculas, números y un símbolo permitido. Luego las mete en config/.env junto con mi código de alumno (E014) si no estaban ya. Lo ejecuté en la terminal y no se versiona porque config/.env está en .gitignore, así que las contraseñas no acaban en el repo. La idea era no tener que inventarme contraseñas a mano ni escribirlas en ningún sitio público.
 - Evidencia de ejecución: salida enmascarada en terminal (config/.env no se versiona por política); el resultado se ve en login.sql y en la cabecera alumno=E014 de la evidencia 00
+
+## Entrada 3: revisión de la salida de la Parte C (C.1 y C.2)
+- Herramienta: Perplexity (asistente de IA)
+- Prompt: pegué en el chat, sin texto adicional, los comandos de los bloques C.1 y C.2 del enunciado junto con su salida completa en mi terminal; después pegué también la salida de: grep -i "ORA-" docs/bitacora/lab6/evidencia/script/02-estados-pdb.script.log | head
+- Código recibido: no aplica
+- Dónde lo usé: Parte C, evidencias 02-parametros y 02-estados-pdb
+- Propósito: comprobar que la salida de C.1 y C.2 era la esperada antes de hacer commit y localizar la línea de evidencia que debía citar en la respuesta 5
+- Qué hace: Me confirmó que los errores ORA-02095, ORA-65040, ORA-16000, ORA-65019, ORA-01035 y ORA-01109 eran los esperados y que la PDB terminaba en READ WRITE con estado guardado OPEN, y me señaló en el log la línea con el ORA-01109 para citarla. Los comandos los ejecuté yo.
+- Evidencia de ejecución: docs/bitacora/lab6/evidencia/script/02-parametros.script.log y docs/bitacora/lab6/evidencia/script/02-estados-pdb.script.log
+
+## Entrada 4: dudas sobre la política de declaración y las preguntas del PDF
+- Herramienta: Perplexity (asistente de IA)
+- Prompt: "y porque no lo dejamos solo en lab6-respuestas?"; "donde estan las preguntas?"
+- Código recibido: no aplica
+- Dónde lo usé: Parte J, lab6-ia.md y lab6-respuestas.md
+- Propósito: entender por qué el uso de IA se declara en lab6-ia.md y no solo en las respuestas, y localizar en el PDF la sección de preguntas de comprobación
+- Qué hace: Me explicó que la declaración solo cuenta si está en lab6-ia.md y qué descuento aplica si no se declara, y me indicó que las preguntas están en la sección 9.1 del PDF (Partes A-C).
+- Evidencia de ejecución: no aplica
+
+## Entrada 5: revisión del estado del repositorio hasta la Parte C
+- Herramienta: Perplexity (asistente de IA)
+- Prompt: "vale, voy dormir un rato, luego retomamos. antes de dormir necesito que revises el repositorio por si esta todo correcto hasta el punto c que hemos terminado"; "vamos a cerrar todo hasta la parte C incluida. dime lo que me falta"; "verifico el estado del repositorio ahora"
+- Código recibido: comandos de comprobación: git status --short, git log origin/chore/13-administracion-operativa..HEAD --oneline, grep -c y ls
+- Dónde lo usé: cierre de las Partes A a C
+- Propósito: comprobar que commits, evidencias y ramas estaban en orden y saber qué me faltaba para cerrar hasta la Parte C
+- Qué hace: git status --short muestra los ficheros modificados o sin seguimiento; git log origin/rama..HEAD lista los commits locales que aún no están subidos; grep -c cuenta líneas que coinciden con un patrón, y lo usé para comprobar que no quedaban respuestas sin rellenar. La conclusión fue que solo faltaban lab6-ia.md y lab6-respuestas.md.
+- Evidencia de ejecución: salida de git status y git log en mi terminal, y el historial de commits de la rama chore/13-administracion-operativa
+
+## Entrada 6: redacción de las respuestas 1 a 5 de lab6-respuestas.md
+- Herramienta: Perplexity (asistente de IA)
+- Prompt: "ha habido un cambio el tutor me ha autorizado a que redactes lab6-respuestas.md y lab6-ia.md de manera excepcional, como si fueras yo, para no perder el laboratorio y poder enlanzar con el siguiente."
+- Código recibido: no aplica (texto de las respuestas 1 a 5, redactado por la IA a partir de mis evidencias; las respuestas 2 y 5 las escribí yo y la IA no las modificó)
+- Dónde lo usé: docs/bitacora/lab6-respuestas.md, preguntas 1 a 5
+- Propósito: no perder el laboratorio por falta de tiempo de entrega; uso excepcional que me indicó el tutor, según me comunicó verbalmente
+- Qué hace: Las respuestas 1, 3 y 4 son texto generado por la IA, que las redactó con las cifras de mis evidencias 01 y 02; lo declaro como texto generado y asumo que esa parte quede fuera de la puntuación. Las respuestas 2 y 5 son mías.
+- Evidencia de ejecución: docs/bitacora/lab6/evidencia/script/01-turno.script.log, 02-parametros.script.log y 02-estados-pdb.script.log
