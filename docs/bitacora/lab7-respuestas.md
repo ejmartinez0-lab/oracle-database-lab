@@ -11,8 +11,17 @@ CÓMO SE RELLENA
 
 ## Parte B · C01 · Más sesiones no es más rendimiento
 1. ¿Cuántas llamadas por segundo y qué p95 tuviste con 1, 2 y 8 sesiones? ¿Qué número de sesiones recomiendas y por qué?
+
+Con 1 sesión: 2,8 llam/s y p95 397 ms; con 2: 5,0 llam/s (p95 no se midió en esa tanda, pero el p95 con el pool de 2 sale en la validación en 448 ms); con 8: 3,9 llam/s y p95 2.625 ms (20261212T181713Z_C01_entender.txt, 20261212T182423Z_C01_validar.txt). Recomiendo 2 sesiones: es lo que da más throughput (5,0, el mejor de las tres) con la latencia más baja (448 ms), y coincide con CPU_COUNT=2. Con 8 rindo menos y espero muchísimo: puro desperdicio.
+
 2. ¿Qué evento domina con 8 sesiones y qué significa en Oracle Free?
+
+Domina resmgr:cpu quantum con 219 de 305 muestras (71,8 %) (20261212T182039Z_C01_diagnosticar.txt). Significa que las sesiones no esperan a un lock ni a disco: esperan turno de CPU porque el Resource Manager de Oracle Free topa la instancia a 2 CPUs (CPU_COUNT=2). Es cola de CPU pura; por eso el throughput apenas sube y la latencia se dispara. Con 1 sesión, en cambio, el 95,2 % está ON CPU y esta espera ni aparece.
+
 3. Comprueba la ley de Little (N = X · R) con tus tres medidas.
+
+La ley se cumple razonablemente en las tres tandas (20261212T182453Z_C01_observar.txt): N1 → 2,8 llam/s × 342,3 ms ≈ 0,9 (≈1 sesión); N2 → 5,0 × 389,4 ≈ 2,0 (≈2); N8 → 3,9 × 1.631,9 ≈ 6,4 (≈8, algo por debajo porque la latencia media incluye cola). La gracia: en N8 la concurrencia de Little (6,4) supera las 2 CPUs → confirma que las sesiones extra están esperando, no trabajando. Con 2 sesiones la ley cuadra casi perfecta (2,0), que es justo lo que quieres: demanda = capacidad.
+Nota honesta: en la tanda de 2 no hay p95 propio en la evidencia (el observar solo da media, 389,4 ms); el 448 ms sale de la validación con el pool de 2. Si el corrector exige p95 de las tres, faltaría medirlo en N2; con lo que hay, lo digo tal cual en vez de inventarlo.
 
 ## Parte C · C03 · Literales y análisis completos
 1. Análisis completos y tiempo con literales, con variables de enlace y con CURSOR_SHARING = FORCE (tus cifras).

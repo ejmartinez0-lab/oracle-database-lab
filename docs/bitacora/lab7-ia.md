@@ -47,10 +47,10 @@ dame las cosas paso a paso, no des dos pasos hasta que no te de la salida. ahora
 ciñete al guion pdf y a sus instrucciones de preparacion
 ```
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica
-- **Dónde lo usé (parte, script o pregunta):** Parte A, A.2 a A.5
+- **Dónde lo usé (parte, script o pregunta):** Parte A (A.2 a A.6) y Parte B (C01, las seis fases)
 - **Propósito (para qué lo necesitaba):** seguir el orden del PDF un comando cada vez e interpretar cada salida
-- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me fue indicando los pasos del PDF en orden: `instalar.sh`, los alias, la copia `lab7-inicio` con `backup-estado.sh` y `alumno.sh`. En A.5 ejecuté `caso --preparar` (crea los usuarios T6 y T6_APP, las tablas, los índices y el paquete T6.APP en FREEPDB1), `caso --lista` (muestra los 23 casos y marca los 10 evaluables) y `t6 salud` (mide el AAS frente a CPU_COUNT y dio semáforo VERDE). En cada paso me explicó qué debía salir y si mi salida era correcta.
-- **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T180428Z_00_preparar.txt
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me fue indicando los pasos del PDF en orden: `instalar.sh`, los alias, la copia `lab7-inicio` con `backup-estado.sh` y `alumno.sh`. En A.5 ejecuté `caso --preparar` (crea los usuarios T6 y T6_APP, las tablas, los índices y el paquete T6.APP en FREEPDB1), `caso --lista` (muestra los 23 casos y marca los 10 evaluables) y `t6 salud` (mide el AAS frente a CPU_COUNT y dio semáforo VERDE). En C01 ejecuté `caso C01` con las fases provocar (carga de 1 y de 8 sesiones), entender (llamadas/s y p95 de cada tanda), diagnosticar (AAS frente a CPU_COUNT y esperas en ASH), solucionar (pool de 2 sesiones y línea base del panel con `t6 base registrar`), validar (comprueba con las mismas métricas que mejoró) y observar (ley de Little). En cada paso me explicó qué debía salir y si mi salida era correcta.
+- **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T180428Z_00_preparar.txt y los archivos *_C01_*.txt de la misma carpeta
 
 ## Entrada 5
 - **Herramienta:** Perplexity
@@ -75,3 +75,15 @@ damelo todo mascado para pegar
 - **Propósito (para qué lo necesitaba):** tener el texto del Issue (título, descripción y criterios de aceptación) listo para pegar en GitHub
 - **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me dio el texto del Issue siguiendo el modelo del PDF, con el título, la descripción y la lista de criterios de aceptación (copia de seguridad, kit, declaración de IA, partes B a G, respuestas y verificación final). Yo lo pegué en GitHub y creé el Issue #15 con las labels performance y documentation.
 - **Evidencia de ejecución:** no aplica
+
+## Entrada 7
+- **Herramienta:** Perplexity
+- **Prompt (literal, copiado tal cual):**
+```text
+te paso mis respuestas, a partir de ellas metelas en la plantilla y devuelvemela para hacer cat echo y dejarla bien
+```
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** docs/bitacora/lab7-respuestas.md
+- **Dónde lo usé (parte, script o pregunta):** Parte B, C01, redacción de lab7-respuestas.md
+- **Propósito (para qué lo necesitaba):** colocar mis respuestas de C01 dentro de la plantilla sin tener que editarla con nano
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Las respuestas de C01 las escribí yo con mis cifras y mis palabras, y el archivo se limitó a colocarlas debajo de cada pregunta, sin cambiarles el texto, y a dejar intacto el resto de la plantilla con sus títulos. Escribí el archivo con un `cat > ... <<'EOF'` y comprobé con `grep -c "^## "` que están todos los títulos.
+- **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T182453Z_C01_observar.txt
