@@ -99,3 +99,9 @@ te paso mis respuestas, a partir de ellas metelas en la plantilla y devuelvemela
 - **Qué le pedí:** que me guiara por las seis fases de C04 y me ayudara a interpretar la salida (TEMP, tipo de pasada, disparador de logon, PGA automática) y a redactar las respuestas.
 - **Qué obtuve:** la explicación de que el disparador forzaba la política MANUAL con 1 MB de sort_area_size, de por qué el TOP 100 no necesita TEMP y un borrador de las respuestas con mis cifras.
 - **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras coincidían con la evidencia (20261212T185046Z_C04_observar.txt). Revisé las respuestas antes de pegarlas en `lab7-respuestas.md`.
+
+## Entrada 10 · 2026-12-12 · Parte D · C07 (EXPLAIN PLAN frente al plan real)
+- **Herramienta:** Perplexity (asistente de IA).
+- **Qué le pedí:** que me guiara por las seis fases de C07 y me ayudara a interpretar la salida de cada una (EXPLAIN PLAN frente a DISPLAY_CURSOR, el predicado con TO_NUMBER, el cambio de tipo del bind) y a redactar las dos respuestas de la bitácora.
+- **Qué obtuve:** la explicación de que EXPLAIN PLAN no ejecuta ni mira el tipo de la variable, de que el filter(TO_NUMBER("CODIGO_POSTAL")=:B1) obliga a recorrer la tabla, y un borrador de las respuestas con mis cifras.
+- **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras (coste 1449, 5.227 frente a 95 lecturas, p95 126,8 frente a 1,6 ms) coincidían con la evidencia (20261212T190302Z_C07_diagnosticar.txt, 20261212T190359Z_C07_validar.txt). Revisé las respuestas antes de pegarlas en `lab7-respuestas.md`.
