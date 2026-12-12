@@ -93,3 +93,9 @@ te paso mis respuestas, a partir de ellas metelas en la plantilla y devuelvemela
 - **Qué le pedí:** que me guiara por las seis fases del caso C03 y me ayudara a interpretar la salida de cada una (hard parses, FORCE_MATCHING_SIGNATURE, comparación literal / FORCE / bind). También le pedí un borrador de las dos respuestas de la bitácora.
 - **Qué obtuve:** la explicación de que el 88 % del tiempo se iba en análisis, de que la firma única con 1.895 SQL_ID delata los literales, y de por qué CURSOR_SHARING = FORCE es un parche. Me dio además un borrador de las respuestas con mis cifras.
 - **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras del borrador coincidían con la evidencia (20261212T183640Z_C03_observar.txt). Revisé las respuestas y las pegué en `lab7-respuestas.md`.
+
+## Entrada 9 · 2026-12-12 · Parte C · C04 (informe que se desborda a TEMP)
+- **Herramienta:** Perplexity (asistente de IA).
+- **Qué le pedí:** que me guiara por las seis fases de C04 y me ayudara a interpretar la salida (TEMP, tipo de pasada, disparador de logon, PGA automática) y a redactar las respuestas.
+- **Qué obtuve:** la explicación de que el disparador forzaba la política MANUAL con 1 MB de sort_area_size, de por qué el TOP 100 no necesita TEMP y un borrador de las respuestas con mis cifras.
+- **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras coincidían con la evidencia (20261212T185046Z_C04_observar.txt). Revisé las respuestas antes de pegarlas en `lab7-respuestas.md`.

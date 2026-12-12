@@ -31,7 +31,9 @@ FORCE es un puente porque solo trata el síntoma: Oracle sustituye cada literal 
 
 ## Parte C · C04 · El informe que se desborda a TEMP
 1. Bloques de TEMP, tipo de pasada y tiempo del informe antes y después. ¿Qué hacía el disparador de logon?
+Con el disparador, el informe completo de 1.000.000 de filas escribió y releyó 5.456 bloques de TEMP (42,6 MB), con pasada ONE PASS y 4.850 ms (20261212T184455Z_C04_provocar.txt, 20261212T184812Z_C04_entender.txt, 20261212T184840Z_C04_diagnosticar.txt). Sin el disparador, el mismo informe tardó 1.310 ms con 0 bloques de TEMP, y el TOP 100 tardó 180 ms con 0 bloques (20261212T184931Z_C04_solucionar.txt, 20261212T185046Z_C04_observar.txt). El disparador T6.C04_LEGADO ejecutaba en cada logon ALTER SESSION SET workarea_size_policy = MANUAL y sort_area_size = 1048576: forzaba la ordenación a 1 MB cuando necesitaba 48 MB, pese a que la instancia tenía global memory bound de 100 MB (20261212T184840Z_C04_diagnosticar.txt).
 2. ¿Por qué el TOP 100 cabe en memoria y el informe completo no?
+El TOP 100 cabe porque no ordena el millón de filas: con SORT ORDER BY STOPKEY solo mantiene las 100 mejores y se resolvió OPTIMAL con MB_OPTIMO 0,0 (20261212T185046Z_C04_observar.txt), o sea, KB y no MB. El informe completo debe ordenar todas las filas: necesita 48 MB y con 1 MB no cabía, por eso caía en ONE PASS y volcaba a TEMP. La diferencia no es cuánto lee, sino cuánto tiene que ordenar: TOP-N acotado frente a ORDER BY completo.
 
 ## Parte D · C07 · EXPLAIN PLAN frente al plan real
 1. Copia el predicado que delata el problema en el plan real y explica de dónde sale.
