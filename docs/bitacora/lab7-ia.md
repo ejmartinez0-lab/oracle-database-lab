@@ -87,3 +87,9 @@ te paso mis respuestas, a partir de ellas metelas en la plantilla y devuelvemela
 - **Propósito (para qué lo necesitaba):** colocar mis respuestas de C01 dentro de la plantilla sin tener que editarla con nano
 - **Qué hace (con mis palabras; línea a línea si es SQL corto):** Las respuestas de C01 las escribí yo con mis cifras y mis palabras, y el archivo se limitó a colocarlas debajo de cada pregunta, sin cambiarles el texto, y a dejar intacto el resto de la plantilla con sus títulos. Escribí el archivo con un `cat > ... <<'EOF'` y comprobé con `grep -c "^## "` que están todos los títulos.
 - **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T182453Z_C01_observar.txt
+
+## Entrada 8 · 2026-12-12 · Parte C · C03 (literales y análisis completos)
+- **Herramienta:** Perplexity (asistente de IA).
+- **Qué le pedí:** que me guiara por las seis fases del caso C03 y me ayudara a interpretar la salida de cada una (hard parses, FORCE_MATCHING_SIGNATURE, comparación literal / FORCE / bind). También le pedí un borrador de las dos respuestas de la bitácora.
+- **Qué obtuve:** la explicación de que el 88 % del tiempo se iba en análisis, de que la firma única con 1.895 SQL_ID delata los literales, y de por qué CURSOR_SHARING = FORCE es un parche. Me dio además un borrador de las respuestas con mis cifras.
+- **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras del borrador coincidían con la evidencia (20261212T183640Z_C03_observar.txt). Revisé las respuestas y las pegué en `lab7-respuestas.md`.

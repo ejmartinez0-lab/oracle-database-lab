@@ -25,7 +25,9 @@ Nota honesta: en la tanda de 2 no hay p95 propio en la evidencia (el observar so
 
 ## Parte C · C03 · Literales y análisis completos
 1. Análisis completos y tiempo con literales, con variables de enlace y con CURSOR_SHARING = FORCE (tus cifras).
+Con literales hice 5.053 hard parses y tardé 6.850 ms (1,37 ms por ficha); el 88 % del tiempo (6.060 ms) se fue en analizar. Con variables de enlace fueron 28 hard parses y 330 ms (0,066 ms por ficha), unas 21 veces más rápido. Con CURSOR_SHARING = FORCE fueron 31 hard parses y 530 ms (0,106 ms por ficha): alivia casi todo, pero no llega a la versión con variables de enlace. (evidencia: 20261212T183640Z_C03_observar.txt)
 2. ¿Por qué FORCE es un puente y no la solución? ¿Qué ve el DBA en V$SQL que lo delata (FORCE_MATCHING_SIGNATURE)?
+FORCE es un puente porque solo trata el síntoma: Oracle sustituye cada literal por :SYS_B_0, y eso afecta también a los literales que dan selectividad al optimizador, así que puede empeorar planes. Además oculta el defecto de la aplicación, que sigue concatenando valores, y hay que documentarlo y retirarlo cuando llegue la cura. El DBA lo delata en V$SQL con FORCE_MATCHING_SIGNATURE: una misma firma con miles de SQL_ID distintos y una sola ejecución cada uno indica literales (en mi caso 1.895 SQL_ID con una firma); con FORCE aparece un solo cursor (bba34k3qhx6j7) con 5.000 ejecuciones y el texto con :"SYS_B_0". (evidencia: 20261212T183640Z_C03_observar.txt)
 
 ## Parte C · C04 · El informe que se desborda a TEMP
 1. Bloques de TEMP, tipo de pasada y tiempo del informe antes y después. ¿Qué hacía el disparador de logon?
