@@ -1,0 +1,9 @@
+== EVIDENCIA alumno=E014 hora=2026-12-13T18:21:15Z origen=t6/fra
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-12T17:44:22 scn=6172571
+FILE_TYPE		PCT_USADO   ARCHIVOS
+---------------------- ---------- ----------
+ARCHIVED LOG		    63.37	  23
+BACKUP PIECE		     2.27	   5
+ LIMITE_MB   USADO_MB	     PCT
+---------- ---------- ----------
+      4096	 2688	    65.6
