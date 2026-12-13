@@ -98,7 +98,7 @@ Evidencia: `20261213T083336Z_C12_observar.txt`
 
 Ciclo: 1) pendientes con PUBLISH = FALSE y GATHER_TABLE_STATS, que se comprueba en DBA_TAB_PENDING_STATS (1.000.000) frente a DBA_TAB_STATISTICS. 2) Probar en sesión con optimizer_use_pending_statistics = TRUE y EXPLAIN PLAN, que se ve en PLAN_TABLE (185277). 3) PUBLISH_PENDING_STATS y PUBLISH = TRUE, con DBA_TAB_STATISTICS en STALE = NO. 4) Ensayo de restaurar con RESTORE_TABLE_STATS a un instante (ESTADO seguía en FREQUENCY), que se consulta en DBA_TAB_STATS_HISTORY. 5) LOCK_TABLE_STATS, con STATTYPE_LOCKED = ALL.
 
-Evidencia: `20261213T083711Z_C13_solucionar.txt`, `20261213T083826Z_C13_observar.txt`, `20261213T173312Z_C13_histograma.txt`
+Evidencia: `20261213T083711Z_C13_solucionar.txt`, `20261213T083826Z_C13_observar.txt`, `20261213T184624Z_t6-estad.txt`
 
 2. ¿Qué error obtuviste al recoger sobre estadísticas bloqueadas y cómo se recoge si de verdad hace falta?
 
@@ -145,30 +145,51 @@ La causa fue la desaparición del histograma de ESTADO (HISTOGRAM = NONE, METHOD
 
 Evidencia: `20261213T100943Z_C18_diagnosticar.txt`, `20261213T100952Z_C18_observar.txt`
 
-## Parte G · Incidente 1 · INC-6NN
-- **Síntoma (con números):**
-- **Playbook y pasos seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita):**
+## Parte G · Incidente 1 · INC-608 — El informe de pedidos por estado ya no es el de ayer
+- **Síntoma (con números):** el informe de pedidos por estado de la mañana ya no coincide con el de ayer: hay una regresión de plan. Para `estado = 'P'` el optimizador estimaba 250.000 filas cuando las reales eran 20.000. Semilla 14, SCN 6170982 (`incidentes/20261213T181708Z_INC-608_romper.txt`).
+- **Playbook y pasos seguidos (herramientas y vistas):** verificación inicial con `incidente INC-608 verificar` (3 fallos, `incidentes/20261213T182416Z_INC-608_verificar.txt`) y `t6 estad` sobre `T6.PEDIDO` (`herramientas/20261213T184311Z_t6-estad.txt`). Se comprobó que `ESTADO` tenía `HISTOGRAM = NONE` y que la tabla (1.000.000 de filas) mantenía `METHOD_OPT = FOR ALL COLUMNS SIZE 1`.
+- **Causa raíz:** la preferencia de estadísticas `METHOD_OPT = FOR ALL COLUMNS SIZE 1` impedía conservar el histograma de `ESTADO`, y cada recogida lo eliminaba.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** único cambio: modificar la preferencia `METHOD_OPT` de `T6.PEDIDO` para incluir `FOR COLUMNS ESTADO SIZE 254`, quedando `FOR ALL COLUMNS SIZE 1 FOR COLUMNS ESTADO SIZE 254`, y recoger estadísticas (`herramientas/20261213T184624Z_t6-estad.txt`). Así la próxima recogida conserva el histograma y no se toca el código del informe.
+- **Verificación (archivo de evidencia con todo OK):** `incidentes/20261213T184642Z_INC-608_verificar.txt` (todo OK): estimación para `'P'` de 20.000 filas, igual que las reales, histograma `FREQUENCY` y `METHOD_OPT` con `FOR COLUMNS ESTADO SIZE 254`. El plan del informe vuelve a usar el índice.
+- **Prevención (qué evitaría que se repita):** documentar esta preferencia en el runbook RB-2 para que no se pierda en futuras recogidas y, si se quiere más protección, bloquear las estadísticas de `ESTADO` una vez estabilizadas.
 
-## Parte G · Incidente 2 · INC-6NN
-- **Síntoma (con números):**
-- **Playbook y pasos seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita):**
+## Parte G · Incidente 2 · INC-609 — Los informes de la aplicación (cuenta T6_APP) ya no son los de ayer
+- **Síntoma (con números):** los informes de la aplicación, ejecutados con la cuenta `T6_APP`, ya no coinciden con los de ayer. Las ordenaciones se desbordaban a TEMP con `sort_area_size = 64 KB`. Semilla 14, SCN 6175129 (`incidentes/20261213T184708Z_INC-609_romper.txt`).
+- **Playbook y pasos seguidos (herramientas y vistas):** `t6 memoria` (`herramientas/20261213T184744Z_t6-memoria.txt`): `pga_aggregate_target` = 512 MB y `sga_target` = 1536 MB. El asesor de PGA daba a 512 MB un 99 % de acierto con 16 sobreasignaciones, y a 614 MB un 100 % con 0. La sesión de `T6_APP` tenía `sort_area_size` fijo en 64 KB, y el origen era un trigger de logon.
+- **Causa raíz:** el trigger `T6.TRG_SESION_APLICACION` imponía a las sesiones de `T6_APP` `workarea_size_policy = MANUAL`, `sort_area_size = 64 KB` y `hash_area_size = 128 KB`. Con áreas fijas y pequeñas, las ordenaciones y los hash se desbordan a TEMP.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** se desactivó `T6.TRG_SESION_APLICACION`, y así las sesiones nuevas de `T6_APP` vuelven a `workarea_size_policy = AUTO`. Subir `pga_aggregate_target` no habría arreglado el incidente: en modo manual esas sesiones ignoran el objetivo de PGA y siguen usando 64 KB y 128 KB.
+- **Verificación (archivo de evidencia con todo OK):** `incidentes/20261213T184923Z_INC-609_verificar.txt` (todo OK): una sesión nueva de `T6_APP` en `AUTO`, cero desbordamientos a TEMP (una pasada: 0, varias: 0) y ningún trigger de logon activo que cambie la memoria. Los informes vuelven a comportarse como ayer.
+- **Prevención (qué evitaría que se repita):** documentar en el runbook RB-2 que no se fijen `sort_area_size`/`hash_area_size` ni `workarea_size_policy` por trigger de logon, y revisar los triggers de logon al tocar la memoria. Las 16 sobreasignaciones del asesor a 512 MB afectan a las sesiones automáticas y son un ajuste de PGA aparte (614 MB las eliminaría).
 
-## Parte G · Incidente 3 · INC-6NN
-- **Síntoma (con números):**
-- **Playbook y pasos seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita):**
+## Parte G · Incidente 3 · INC-610 — Varias pantallas de la web van lentas a la vez desde esta mañana
+- **Síntoma (con números):** varias pantallas de la web van lentas a la vez desde esta mañana, así que no es una sola consulta sino un problema sistémico. Semilla 14, SCN 6175313. El incidente se rompió dejando `optimizer_index_cost_adj = 3800` en `FREEPDB1` (`incidentes/20261213T184946Z_INC-610_romper.txt`).
+- **Playbook y pasos seguidos (herramientas y vistas):** al afectar a varias pantallas, se buscó una causa común y no una consulta concreta. Se revisaron los parámetros del optimizador de la PDB (`con_id=3`) y se encontró `optimizer_index_cost_adj = 3800` especificado en el spfile.
+- **Causa raíz:** con `optimizer_index_cost_adj = 3800` el optimizador ve los accesos por índice 38 veces más caros de lo normal (el valor neutro es 100) y elige `TABLE ACCESS FULL` en muchas consultas, lo que ralentiza varias pantallas a la vez.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** `ALTER SESSION SET CONTAINER=FREEPDB1;` y `ALTER SYSTEM RESET optimizer_index_cost_adj SCOPE=BOTH;`. Con RESET se vuelve al valor por defecto (100) y se elimina el valor guardado en el spfile de la PDB, para que no reaparezca tras un reinicio. No se toca el código de la aplicación.
+- **Verificación (archivo de evidencia con todo OK):** `incidentes/20261213T185159Z_INC-610_verificar.txt` (todo OK): `optimizer_index_cost_adj` de `FREEPDB1` = 100 (por defecto), ya no queda el valor en el spfile de la PDB y la V2 de la búsqueda vuelve a usar `IX_T6_PED_CP`.
+- **Prevención (qué evitaría que se repita):** revisar cómo se introdujo ese valor (cambio manual, script o plantilla) y documentarlo en el runbook para que no se vuelva a fijar en el spfile. Los parámetros del optimizador también son cambios de entorno que pueden provocar regresiones masivas.
 
 ## Parte H · Reflexión
 1. De todo el laboratorio, ¿qué cambio dio más mejora por menos riesgo? Justifícalo con tus números.
+
+   **Pregunta 1 (obligatoria) — ¿Qué cambio dio más mejora por menos riesgo?** El cambio con mejor relación mejora/riesgo fue el de C17: sustituir `APP.BUSCAR_CP_V1` (parámetro `P_CP NUMBER`) por `APP.BUSCAR_CP_V2` (parámetro `P_CP VARCHAR2`), de modo que la web pasó a invocar `buscar_cp_v2(TO_CHAR(:cp))`. Así desapareció la conversión implícita `TO_NUMBER("CODIGO_POSTAL")` que inutilizaba el índice `IX_T6_PED_CP`.
+
+   - **p95 de la búsqueda:** 530 ms → 0,73 ms, con la misma carga (3 sesiones, 120 s). El SLO de p95 < 20 ms pasa de incumplirse a cumplirse con holgura.
+   - **Capacidad:** 1.801 → 30.437 búsquedas en el mismo intervalo (unas 16,9 veces más).
+   - **Lecturas por ejecución (deltas AWR 103→104):** 5.244 → 97 (unas 54 veces menos).
+   - **Plan:** de `TABLE ACCESS FULL` (coste 1449, plan hash 2571571058) a `INDEX RANGE SCAN` sobre `IX_T6_PED_CP` (plan hash 2982358210).
+
+   **Por qué fue el de menos riesgo:**
+   - Solo cambió el tipo del parámetro de un procedimiento y su llamada desde la aplicación. No se tocaron tablas, índices, estadísticas ni parámetros de instancia.
+   - Es reversible en un minuto: basta con volver a llamar a `BUSCAR_CP_V1`.
+   - No afecta a otras consultas, porque el cambio está aislado en un procedimiento de la aplicación.
+   - El plan nuevo se verificó antes de la carga con la prueba de humo de 20 búsquedas: `DISPLAY_CURSOR` mostró el `INDEX RANGE SCAN` con el predicado `access("CODIGO_POSTAL"=:B1)`.
+
+   **Comparación con los otros cambios:**
+   - **C13 (SPM):** la mejora también fue grande (5.227 → 193 lecturas por ejecución, 41,5 ms → 15,7 ms), pero tiene más riesgo: hay que cargar la línea base desde AWR y convive con la causa raíz, las preferencias `SIZE 1`.
+   - **INC-608 (`METHOD_OPT`):** la mejora es real (estimación de 250.000 → 20.000 filas), pero toca una preferencia que afecta a futuras recogidas de estadísticas y hay que documentarla y vigilarla.
+   - **INC-609 (trigger de logon):** desactivarlo devolvió las sesiones de `T6_APP` a modo `AUTO`, pero toca la configuración de memoria de una cuenta y exige conocer qué más dependía de él.
+   - **INC-610 (`optimizer_index_cost_adj`):** el `RESET` vuelve al valor por defecto y la mejora es amplia, pero es un parámetro del optimizador de toda la PDB: afecta a todas las consultas y exige entender bien el cambio.
+
+   En conjunto, C17 es el cambio con mejor relación mejora/riesgo: la causa era un solo tipo de dato mal puesto y la solución fue igual de pequeña.
 2. Un caso no evaluable (sin ★) que hayas hecho y qué aprendiste de él (opcional, cuenta para la certificación).
