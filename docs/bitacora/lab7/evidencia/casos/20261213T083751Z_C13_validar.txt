@@ -1,0 +1,15 @@
+== EVIDENCIA alumno=E014 hora=2026-12-13T08:37:51Z origen=t6/C13_validar
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-12T17:44:22 scn=5980775
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF FEEDBACK OFF SERVEROUTPUT OFF
+
+RESULTADO
+--------------------------------------------------------------------------------------------------------------
+OK    Estimación de pedidos E: 185277 (reales 185277)
+OK    ESTADO tiene histograma FREQUENCY
+OK    No quedan estadísticas pendientes sin publicar
+OK    La preferencia PUBLISH ha vuelto a TRUE
