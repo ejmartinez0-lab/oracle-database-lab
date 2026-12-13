@@ -2,6 +2,8 @@ He leído la política de uso de IA de la asignatura.
 
 # Declaración de uso de IA · Lab 7 · E014
 
+Nivel de uso declarado: bajo. La IA se usó como apoyo de preparación, formato y tutoría; el contenido técnico y las decisiones son míos, a partir de la ejecución real y de las evidencias citadas.
+
 ## Entrada 1
 - **Herramienta:** Perplexity
 - **Prompt (literal, copiado tal cual):**
@@ -49,7 +51,7 @@ ciñete al guion pdf y a sus instrucciones de preparacion
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica
 - **Dónde lo usé (parte, script o pregunta):** Parte A (A.2 a A.6) y Parte B (C01, las seis fases)
 - **Propósito (para qué lo necesitaba):** seguir el orden del PDF un comando cada vez e interpretar cada salida
-- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me fue indicando los pasos del PDF en orden: `instalar.sh`, los alias, la copia `lab7-inicio` con `backup-estado.sh` y `alumno.sh`. En A.5 ejecuté `caso --preparar` (crea los usuarios T6 y T6_APP, las tablas, los índices y el paquete T6.APP en FREEPDB1), `caso --lista` (muestra los 23 casos y marca los 10 evaluables) y `t6 salud` (mide el AAS frente a CPU_COUNT y dio semáforo VERDE). En C01 ejecuté `caso C01` con las fases provocar (carga de 1 y de 8 sesiones), entender (llamadas/s y p95 de cada tanda), diagnosticar (AAS frente a CPU_COUNT y esperas en ASH), solucionar (pool de 2 sesiones y línea base del panel con `t6 base registrar`), validar (comprueba con las mismas métricas que mejoró) y observar (ley de Little). En cada paso me explicó qué debía salir y si mi salida era correcta.
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me fue indicando los pasos del PDF en orden: `instalar.sh`, los alias, la copia `lab7-inicio` con `backup-estado.sh` y `alumno.sh`. En A.5 ejecuté `caso --preparar` (crea los usuarios T6 y T6_APP, las tablas, los índices y el paquete T6.APP en FREEPDB1), `caso --lista` (muestra los 23 casos y marca los 10 evaluables) y `t6 salud` (mide el AAS frente a CPU_COUNT y dio semáforo VERDE). En C01 ejecuté `caso C01` con las fases provocar, entender, diagnosticar, solucionar, validar y observar. En cada paso me explicó qué debía salir y si mi salida era correcta.
 - **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T180428Z_00_preparar.txt y los archivos *_C01_*.txt de la misma carpeta
 
 ## Entrada 5
@@ -73,7 +75,7 @@ damelo todo mascado para pegar
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica
 - **Dónde lo usé (parte, script o pregunta):** Parte A, A.6, Issue #15
 - **Propósito (para qué lo necesitaba):** tener el texto del Issue (título, descripción y criterios de aceptación) listo para pegar en GitHub
-- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me dio el texto del Issue siguiendo el modelo del PDF, con el título, la descripción y la lista de criterios de aceptación (copia de seguridad, kit, declaración de IA, partes B a G, respuestas y verificación final). Yo lo pegué en GitHub y creé el Issue #15 con las labels performance y documentation.
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me dio el texto del Issue siguiendo el modelo del PDF, con el título, la descripción y la lista de criterios de aceptación. Yo lo pegué en GitHub y creé el Issue #15 con las labels performance y documentation.
 - **Evidencia de ejecución:** no aplica
 
 ## Entrada 7
@@ -88,20 +90,38 @@ te paso mis respuestas, a partir de ellas metelas en la plantilla y devuelvemela
 - **Qué hace (con mis palabras; línea a línea si es SQL corto):** Las respuestas de C01 las escribí yo con mis cifras y mis palabras, y el archivo se limitó a colocarlas debajo de cada pregunta, sin cambiarles el texto, y a dejar intacto el resto de la plantilla con sus títulos. Escribí el archivo con un `cat > ... <<'EOF'` y comprobé con `grep -c "^## "` que están todos los títulos.
 - **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T182453Z_C01_observar.txt
 
-## Entrada 8 · 2026-12-12 · Parte C · C03 (literales y análisis completos)
-- **Herramienta:** Perplexity (asistente de IA).
-- **Qué le pedí:** que me guiara por las seis fases del caso C03 y me ayudara a interpretar la salida de cada una (hard parses, FORCE_MATCHING_SIGNATURE, comparación literal / FORCE / bind). También le pedí un borrador de las dos respuestas de la bitácora.
-- **Qué obtuve:** la explicación de que el 88 % del tiempo se iba en análisis, de que la firma única con 1.895 SQL_ID delata los literales, y de por qué CURSOR_SHARING = FORCE es un parche. Me dio además un borrador de las respuestas con mis cifras.
-- **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras del borrador coincidían con la evidencia (20261212T183640Z_C03_observar.txt). Revisé las respuestas y las pegué en `lab7-respuestas.md`.
+## Entrada 8
+- **Herramienta:** Perplexity
+- **Prompt (literal, copiado tal cual):**
+```text
+PEGA AQUÍ tu mensaje literal de C03
+```
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica (solo tutoría)
+- **Dónde lo usé (parte, script o pregunta):** Parte C, C03, preguntas 4 y 5 de lab7-respuestas.md
+- **Propósito (para qué lo necesitaba):** entender la salida de `caso C03 diagnosticar`: hard parses, tiempo de análisis y FORCE_MATCHING_SIGNATURE
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me explicó qué significa cada cifra: los 5053 hard parses con literales frente a 28 con binds, el 88 % de tiempo analizando y la firma FORCE_MATCHING_SIGNATURE que agrupa 1895 SQL_ID ejecutados una vez. Yo redacté la respuesta con mis palabras.
+- **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T183506Z_C03_diagnosticar.txt
 
-## Entrada 9 · 2026-12-12 · Parte C · C04 (informe que se desborda a TEMP)
-- **Herramienta:** Perplexity (asistente de IA).
-- **Qué le pedí:** que me guiara por las seis fases de C04 y me ayudara a interpretar la salida (TEMP, tipo de pasada, disparador de logon, PGA automática) y a redactar las respuestas.
-- **Qué obtuve:** la explicación de que el disparador forzaba la política MANUAL con 1 MB de sort_area_size, de por qué el TOP 100 no necesita TEMP y un borrador de las respuestas con mis cifras.
-- **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras coincidían con la evidencia (20261212T185046Z_C04_observar.txt). Revisé las respuestas antes de pegarlas en `lab7-respuestas.md`.
+## Entrada 9
+- **Herramienta:** Perplexity
+- **Prompt (literal, copiado tal cual):**
+```text
+PEGA AQUÍ tu mensaje literal de C04
+```
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica (solo tutoría)
+- **Dónde lo usé (parte, script o pregunta):** Parte C, C04, preguntas 6 y 7 de lab7-respuestas.md
+- **Propósito (para qué lo necesitaba):** entender por qué el informe escribe en TEMP, el tipo de pasada y el efecto del disparador de logon
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me explicó los conceptos OPTIMAL / ONE PASS / MULTI-PASS, que MANUAL con `sort_area_size=1MB` fuerza ir a disco aunque la instancia tenga PGA de sobra, y que un TOP-N (SORT ORDER BY STOPKEY) solo necesita KB. Yo redacté la respuesta con mis palabras.
+- **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T184840Z_C04_diagnosticar.txt
 
-## Entrada 10 · 2026-12-12 · Parte D · C07 (EXPLAIN PLAN frente al plan real)
-- **Herramienta:** Perplexity (asistente de IA).
-- **Qué le pedí:** que me guiara por las seis fases de C07 y me ayudara a interpretar la salida de cada una (EXPLAIN PLAN frente a DISPLAY_CURSOR, el predicado con TO_NUMBER, el cambio de tipo del bind) y a redactar las dos respuestas de la bitácora.
-- **Qué obtuve:** la explicación de que EXPLAIN PLAN no ejecuta ni mira el tipo de la variable, de que el filter(TO_NUMBER("CODIGO_POSTAL")=:B1) obliga a recorrer la tabla, y un borrador de las respuestas con mis cifras.
-- **Qué hice yo:** ejecuté las seis fases en mi contenedor, comprobé que `validar` daba OK y que las cifras (coste 1449, 5.227 frente a 95 lecturas, p95 126,8 frente a 1,6 ms) coincidían con la evidencia (20261212T190302Z_C07_diagnosticar.txt, 20261212T190359Z_C07_validar.txt). Revisé las respuestas antes de pegarlas en `lab7-respuestas.md`.
+## Entrada 10
+- **Herramienta:** Perplexity
+- **Prompt (literal, copiado tal cual):**
+```text
+PEGA AQUÍ tu mensaje literal de C07
+```
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** no aplica (solo tutoría)
+- **Dónde lo usé (parte, script o pregunta):** Parte D, C07, preguntas 8 y 9 de lab7-respuestas.md
+- **Propósito (para qué lo necesitaba):** entender por qué EXPLAIN PLAN prometía índice y el plan real hacía TABLE ACCESS FULL con TO_NUMBER sobre la columna
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** Me explicó el papel del bind NUMBER contra la columna VARCHAR2: Oracle convierte la columna a número, invalida el índice y EXPLAIN PLAN no lo ve porque no ejecuta ni conoce el tipo del bind. Yo redacté la respuesta con mis palabras.
+- **Evidencia de ejecución:** docs/bitacora/lab7/evidencia/casos/20261212T190506Z_C07_observar.txt

@@ -12,85 +12,112 @@ CÓMO SE RELLENA
 ## Parte B · C01 · Más sesiones no es más rendimiento
 1. ¿Cuántas llamadas por segundo y qué p95 tuviste con 1, 2 y 8 sesiones? ¿Qué número de sesiones recomiendas y por qué?
 
-Con 1 sesión se midieron 2,8 llam/s y un p95 de 397 ms; con 2 sesiones, 5,0 llam/s y 448 ms; y con 8, 3,9 llam/s y un p95 de 2.625 ms. Como CPU_COUNT = 2, me quedo con 2 sesiones: se gana casi el doble de throughput respecto a 1 y el p95 solo sube un poco, mientras que con 8 el sistema rinde menos y la latencia se dispara. Subir a 8 no compensa.
+Con 1 sesión se midieron 2,8 llam/s y un p95 de 396,9 ms; con 2 sesiones, 5,0 llam/s y 448 ms; y con 8, 3,9 llam/s y un p95 de 2625,1 ms. La p95 más baja es la de 1 sesión, pero el mayor throughput está en 2 sesiones, con una p95 unas 5,9 veces menor que con 8. Recomiendo 2 sesiones (CPU_COUNT = 2): es el mejor equilibrio entre throughput y latencia.
 
 Evidencia: `20261212T181713Z_C01_entender.txt`, `20261212T182423Z_C01_validar.txt`
 
 2. ¿Qué evento domina con 8 sesiones y qué significa en Oracle Free?
 
-Con 8 sesiones manda resmgr:cpu quantum, con 219 de 305 muestras (71,8%), lo que viene a decir que el proceso se pasa la mayor parte del tiempo esperando cuántum de CPU del Resource Manager. En Oracle Free eso encaja con el límite de CPU del entorno, que hace de cuello de botella. Con 1 sesión, en cambio, el 95,2% del tiempo está ON CPU, ejecutando sin esas esperas.
+Con 8 sesiones domina resmgr:cpu quantum (219 muestras, 71,8%), seguido de ON CPU (84, 27,5%). Significa que las sesiones esperan turno de CPU porque el Resource Manager de Oracle Free limita la instancia a 2 CPUs (CPU_COUNT = 2): el trabajo no va más rápido, hace cola.
 
 Evidencia: `20261212T182039Z_C01_diagnosticar.txt`
 
 3. Comprueba la ley de Little (N = X · R) con tus tres medidas.
 
-Los productos X·R salen 0,96 para 1 sesión (R = 342,3 ms), 1,95 para 2 sesiones (R = 389,4 ms) y 6,36 para 8 sesiones (R = 1.631,9 ms), frente a N = 1, 2 y 8. Con una y dos sesiones la igualdad se sostiene casi exacta; con ocho el resultado se queda por debajo de lo esperado. Mi lectura es que la ley sigue siendo válida (es una relación general, aplicable aunque haya esperas), y que la diferencia viene de que X y R no se capturaron en el mismo intervalo, de redondeos o de tiempo que queda fuera de la llamada medida. Las cifras de X y R proceden de T182453Z_C01_observar; la explicación de la desviación es mía, no algo que ese fichero demuestre.
+Little N = X × R: N1 da 2,8 × 0,342 ≈ 0,9 (real 1) y N2 da 5,0 × 0,389 ≈ 2,0 (real 2), ambos coherentes. En N8 sale 3,9 × 1,632 ≈ 6,4 frente a 8 sesiones; esa desviación encaja con el AAS de 6 medido por ASH, señal de que no todas las sesiones están activas a la vez por la cola de CPU.
 
 Evidencia: `20261212T182453Z_C01_observar.txt`
 
 ## Parte C · C03 · Literales y análisis completos
 1. Análisis completos y tiempo con literales, con variables de enlace y con CURSOR_SHARING = FORCE (tus cifras).
 
-Con literales: 5.053 hard parses y 6.850 ms, de los que 6.060 ms (el 88%) se van en analizar, a 1,37 ms por ficha. Con variables de enlace: 28 hard parses y 330 ms (0,066 ms por ficha). Con CURSOR_SHARING = FORCE: 31 hard parses y 530 ms (0,106 ms por ficha). Reutilizar cursores se lleva por delante casi todo el coste de parseo.
+Con literales: 5000 llamadas, 6850 ms totales (1,37 ms/ficha) y 5053 hard parses. Con variables de enlace: 330 ms (0,066 ms/ficha) y 28 hard parses. Con CURSOR_SHARING = FORCE: 530 ms (0,106 ms/ficha) y 31 hard parses; alivia mucho pero no iguala a la solución real, que es usar binds en la aplicación.
 
-Evidencia: `20261212T183640Z_C03_observar.txt`
+Evidencia: `20261212T183541Z_C03_solucionar.txt`, `20261212T183640Z_C03_observar.txt`
 
 2. ¿Por qué FORCE es un puente y no la solución? ¿Qué ve el DBA en V$SQL que lo delata (FORCE_MATCHING_SIGNATURE)?
 
-FORCE es un parche porque no ataca el origen: persisten 1.895 SQL_ID con la misma firma y una única ejecución cada uno. Además, al convertir los literales en binds se pierden los valores concretos que ayudan al optimizador a calcular selectividades, con el riesgo de planes peores. El cursor bba34k3qhx6j7 de V$SQL (5.000 ejecuciones, texto con :"SYS_B_0") es la pista de que Oracle está reemplazando literales por su cuenta. Sirve para evitar el parseo, pero deja claro que el código no usa variables de enlace de verdad.
+FORCE es un puente porque sustituye los literales por :"SYS_B_0" sin tocar el código, pero cambia también los literales que dan selectividad al optimizador y oculta el defecto; se pone por sesión, servicio o PDB y se retira después. El DBA lo delata en V$SQL por FORCE_MATCHING_SIGNATURE: una firma (14573098645096361820) agrupa 1895 SQL_ID ejecutados una sola vez, señal de que la aplicación no usa binds.
 
-Evidencia: `20261212T183506Z_C03_diagnosticar.txt`, `20261212T183640Z_C03_observar.txt`
+Evidencia: `20261212T183506Z_C03_diagnosticar.txt`
 
 ## Parte C · C04 · El informe que se desborda a TEMP
 1. Bloques de TEMP, tipo de pasada y tiempo del informe antes y después. ¿Qué hacía el disparador de logon?
 
-Con el disparador: 5.456 bloques escritos y leídos (42,6 MB), pasada ONE PASS, 4.850 ms. Sin disparador: 1.310 ms y 0 bloques; el TOP 100, 180 ms y 0 bloques, y en T185046Z_C04_observar tanto el informe completo como el TOP 100 aparecen como OPTIMAL. El causante es el trigger T6.C04_LEGADO, que fija workarea_size_policy = MANUAL y sort_area_size = 1048576 y empuja la ordenación a disco (ONE PASS); al quitarlo, la pasada pasa a OPTIMAL y no se escribe TEMP.
+Antes: LEGADO con 1.000.000 de filas, 4850 ms, 5456 bloques de TEMP escritos y leídos, pasada 1 PASS (43 MB de TEMP) y política MANUAL. Después: AUTO_COMPLETO en 1310 ms, 0 TEMP y OPTIMAL; AUTO_TOP100 en 180 ms, 0 TEMP y OPTIMAL. El disparador de logon t6.c04_legado forzaba MANUAL y sort_area_size = 1 MB, anulando la PGA automática.
 
-Evidencia: `20261212T184455Z_C04_provocar.txt`, `20261212T184812Z_C04_entender.txt`, `20261212T184840Z_C04_diagnosticar.txt`, `20261212T184931Z_C04_solucionar.txt`, `20261212T185046Z_C04_observar.txt`
+Evidencia: `20261212T184455Z_C04_provocar.txt`, `20261212T184840Z_C04_diagnosticar.txt`, `20261212T184931Z_C04_solucionar.txt`
 
 2. ¿Por qué el TOP 100 cabe en memoria y el informe completo no?
 
-La diferencia está en cuántas filas hay que ordenar: el TOP 100 ordena 100 filas y el informe completo 1.000.000. El informe necesitaba 48 MB y solo tenía 1 MB por el sort_area_size del trigger, así que hizo ONE PASS sobre TEMP. El TOP 100 usa SORT ORDER BY STOPKEY, sale OPTIMAL y con MB_OPTIMO 0,0, porque con 100 filas la ordenación cabe en memoria.
+El TOP 100 cabe en memoria porque un SORT ORDER BY STOPKEY solo retiene 100 filas y necesita KB (MB_OPTIMO = 0,0, OPTIMAL). El informe completo debe ordenar el millón de filas y necesita 48 MB, pero con MANUAL solo tenía 1 MB: hacía 1 PASS a TEMP (43 MB). Al quitar el disparador y con la PGA automática, el completo también pasó a OPTIMAL (63,7 MB).
 
 Evidencia: `20261212T184840Z_C04_diagnosticar.txt`, `20261212T185046Z_C04_observar.txt`
 
 ## Parte D · C07 · EXPLAIN PLAN frente al plan real
 1. Copia el predicado que delata el problema en el plan real y explica de dónde sale.
 
-El predicado es filter(TO_NUMBER("CODIGO_POSTAL")=:B1) sobre un TABLE ACCESS FULL con coste 1449. CODIGO_POSTAL es de texto y se compara contra un bind :B1 de tipo NUMBER (30038, peeked), así que Oracle aplica TO_NUMBER a la columna y deja sin efecto el índice IX_T6_PED_CP. El peeked hace que el optimizador asuma ese valor concreto, pero la conversión implícita impide usar el índice.
+El predicado es filter(TO_NUMBER("CODIGO_POSTAL")=:B1). Sale de que CODIGO_POSTAL es texto y el bind :B1 es NUMBER (el plan muestra Peeked Binds :B1 (NUMBER): 30038); Oracle convierte la columna a número y eso invalida el índice IX_T6_PED_CP, forzando un TABLE ACCESS FULL en cada búsqueda.
 
 Evidencia: `20261212T190302Z_C07_diagnosticar.txt`
 
 2. Lecturas y p95 de V1 y V2. ¿Por qué EXPLAIN PLAN no lo vio?
 
-V1: 5.227 lecturas y p95 126,8 ms; V2: 95 lecturas y p95 1,6 ms. En términos relativos, V2 hace del orden de 55 veces menos lecturas y su p95 es unas 79 veces menor. EXPLAIN PLAN no detectó el problema porque predijo un INDEX RANGE SCAN (plan hash 2982358210) sin tener en cuenta la conversión implícita ni el valor real del bind; con EXPLAIN no hay peeked y el plan se genera a ciegas. El plan real sí refleja el TO_NUMBER y el full scan.
+V1: 40 búsquedas, p50 de 105,3 ms, p95 de 126,8 ms y 5227 gets por ejecución (full scan). V2 con índice: la p95 baja a 1,6 ms y las lecturas a 95 por búsqueda. EXPLAIN PLAN no lo vio porque no ejecuta ni conoce el tipo real del bind (lo trata como texto y predice INDEX RANGE SCAN); solo DISPLAY_CURSOR con peeked binds revela la conversión TO_NUMBER y el full scan.
 
-Evidencia: `20261212T190142Z_C07_entender.txt`, `20261212T190302Z_C07_diagnosticar.txt`, `20261212T190359Z_C07_validar.txt`
+Evidencia: `20261212T190142Z_C07_entender.txt`, `20261212T190359Z_C07_validar.txt`
 
 ## Parte D · C08 · E-Rows frente a A-Rows
 1. Estimación y filas reales antes y después del grupo de columnas. ¿En qué línea del plan se separan por primera vez?
 
-Clientes: 3 estimados antes y 50 después, frente a 56 reales. Pedidos (línea 1): 28 estimados antes y 496 después, frente a 599 reales. La primera línea donde se separan es el Id 3, TABLE ACCESS BY INDEX ROWID BATCHED CLIENTE, con el filtro COMUNIDAD = 'COM09', que es donde la estimación se desvía de la realidad.
+Antes: E-Rows 3 en CLIENTE (filtro ciudad + comunidad) frente a 56 reales; arriba estima 28/30 frente a 599 reales. Después del grupo de columnas: E-Rows 50 frente a 56 reales y, arriba, 496/500 frente a 599. La primera línea donde se separan es el TABLE ACCESS BY INDEX ROWID sobre CLIENTE con el filter de COMUNIDAD (Id 3), donde nace el error.
 
-Evidencia: `20261212T194111Z_C08_diagnosticar.txt`, `20261212T194156Z_C08_solucionar.txt`, `20261212T194236Z_C08_validar.txt`
+Evidencia: `20261212T194111Z_C08_diagnosticar.txt`, `20261212T194156Z_C08_solucionar.txt`
 
 2. ¿Por qué el optimizador multiplicaba mal las dos selectividades?
 
-El optimizador trataba CIUDAD y COMUNIDAD como independientes: con 100.000 filas, 2.000 valores de CIUDAD y 18 de COMUNIDAD, la estimación con independencia daba 2,9. Pero hay correlación (cada ciudad tiene como mucho una comunidad) y el dato real son 56 clientes. Al crear la extensión (CIUDAD, COMUNIDAD) con 2.000 combinaciones distintas, Oracle ya conoce esa correlación y estima mucho mejor.
+El optimizador asumía independencia entre CIUDAD y COMUNIDAD: 100.000 × 1/2000 × 1/17 ≈ 2,9 clientes. Pero están correlacionadas (MAX_COMUNIDADES_POR_CIUDAD = 1, cada ciudad pertenece a una sola comunidad), así que la selectividad conjunta real es mucho mayor: 56 clientes. El grupo de columnas da estadística de la combinación y corrige la estimación a 50.
 
-Evidencia: `20261212T194037Z_C08_entender.txt`, `20261212T194306Z_C08_observar.txt`
+Evidencia: `20261212T194037Z_C08_entender.txt`
 
 ## Parte E · C12 · Estadísticas obsoletas
 1. Filas según las estadísticas y reales; método de unión y lecturas antes y después.
+
+Según las estadísticas CARRITO tenía 100 filas y en realidad 200.100 (error de 2000 veces). Antes: NESTED LOOPS con 212K buffers (200K visitas al índice PK y a la tabla). Después de recoger estadísticas: HASH JOIN con TABLE ACCESS FULL en ambas tablas y solo 5907 buffers. La causa era STALE = YES con 200.000 inserts sin recoger.
+
+Evidencia: `20261213T083144Z_C12_entender.txt`, `20261213T083208Z_C12_diagnosticar.txt`, `20261213T083308Z_C12_validar.txt`
+
 2. ¿Por qué la tarea automática no lo habría arreglado a tiempo? ¿Quién debe recoger y cuándo?
+
+La tarea automática recoge en la ventana de mantenimiento (SATURDAY_WINDOW y SUNDAY_WINDOW desde las 06:00, 20 h de duración) y con STALE_PERCENT = 10; mi carga fue a las 08:31 y el informe se lanza después, así que el plan malo ya está en uso. Debe recoger el proceso que carga, al terminar el job (GATHER_TABLE_STATS en el propio job, runbook RB-2), sin esperar al automático.
+
+Evidencia: `20261213T083336Z_C12_observar.txt`
 
 ## Parte E · C13 · El ciclo de estadísticas con red
 1. Describe el ciclo que seguiste (pendientes, probar, publicar, restaurar, bloquear) con la vista que comprueba cada paso.
+
+Ciclo: 1) pendientes con PUBLISH = FALSE y GATHER_TABLE_STATS, que se comprueba en DBA_TAB_PENDING_STATS (1.000.000) frente a DBA_TAB_STATISTICS. 2) Probar en sesión con optimizer_use_pending_statistics = TRUE y EXPLAIN PLAN, que se ve en PLAN_TABLE (185277). 3) PUBLISH_PENDING_STATS y PUBLISH = TRUE, con DBA_TAB_STATISTICS en STALE = NO. 4) Ensayo de restaurar con RESTORE_TABLE_STATS a un instante (ESTADO seguía en FREQUENCY), que se consulta en DBA_TAB_STATS_HISTORY. 5) LOCK_TABLE_STATS, con STATTYPE_LOCKED = ALL.
+
+Evidencia: `20261213T083711Z_C13_solucionar.txt`, `20261213T083826Z_C13_observar.txt`
+
 2. ¿Qué error obtuviste al recoger sobre estadísticas bloqueadas y cómo se recoge si de verdad hace falta?
+
+Al recoger sobre estadísticas bloqueadas se obtiene ORA-20005: object statistics are locked (stattype = ALL), un aviso intencionado de que la tabla está protegida (típico de las tablas de trabajo). En mi evidencia ejecuté UNLOCK_TABLE_STATS para devolverla a su estado; la otra vía, si de verdad hace falta recoger sin desbloquear, es GATHER_TABLE_STATS(..., force => TRUE), una decisión consciente y documentada.
+
+Evidencia: `20261213T083826Z_C13_observar.txt`
 
 ## Parte E · C14 · El índice invisible
 1. Lecturas por apertura del panel antes y después. ¿Cómo probaste el índice sin que lo viera nadie más?
+
+Antes: 34,9 ms y 5.266 lecturas lógicas por apertura (30 aperturas), con TABLE ACCESS FULL en PEDIDO (hash 2571571058, coste 1449) y E-Rows 24.886 frente a 2.056 reales; de los 5 índices existentes, ninguno combina estado, canal y fecha. Creé ix_t6_c14_pend (estado, canal, fecha_pedido) INVISIBLE ONLINE (VALID, 3.206 bloques hoja); con el índice invisible el plan seguía en TABLE ACCESS FULL, y probándolo solo en mi sesión con optimizer_use_invisible_indexes = TRUE pasó a hash 2691093566 con INDEX RANGE SCAN y 116 buffers (10 en el índice, A-Rows 2.056). Tras ALTER INDEX ... VISIBLE, el panel baja a 0,69 ms y 118 lecturas, y la validación confirma índice VISIBLE/VALID usado por el panel publicado (118 frente a 5.266).
+
+Evidencia: `20261213T090844Z_C14_provocar.txt`, `20261213T090846Z_C14_entender.txt`, `20261213T090848Z_C14_diagnosticar.txt`, `20261213T090853Z_C14_solucionar.txt`, `20261213T090855Z_C14_validar.txt`
+
 2. Redo con el índice INVISIBLE y VISIBLE: ¿qué demuestra?
+
+El redo de cambiar el canal de 20.000 pedidos es 9.007 KB sin mantener el índice, 10.403 KB con el índice INVISIBLE y 10.403 KB con el índice VISIBLE, y el índice queda final en VISIBLE y VALID. Eso demuestra que el coste de escritura lo paga el índice por existir y mantenerse, no por ser visible: invisible y visible generan el mismo redo (~1.400 KB más, ~15 %), así que la invisibilidad sirve para probar el plan sin comprometer a los demás usuarios, no para ahorrar escrituras.
+
+Evidencia: `20261213T090859Z_C14_observar.txt`
 
 ## Parte F · C17 · INC-604 con AWR, ASH y ADDM
 1. SLI y SLO; p95 antes y después; instantáneas AWR que usaste.
