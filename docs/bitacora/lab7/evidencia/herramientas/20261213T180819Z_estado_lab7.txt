@@ -1,0 +1,92 @@
+== EVIDENCIA alumno=E014 hora=2026-12-13T18:08:19Z origen=ops/estado_lab7
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-12T17:44:22 scn=6116193
+== Rama y estado Git ==
+Rama: perf7-optimizacion
+ M docs/bitacora/lab7-ia.md
+?? docs/bitacora/lab7/evidencia/herramientas/20261213T180819Z_estado_lab7.txt
+?? scripts/ops/consolidar_lab7.sh
+?? scripts/ops/montar_respuestas.py
+
+== Ultimos commits ==
+4623dca chore(ops): add answer assembly scripts (AI-assisted, declared) Refs #15
+cf333fb perf(t6): Part F - tool evidence for C17 Refs #15
+0c0ba02 docs(lab7): respuestas de C17 y C18 con evidencia Refs #15
+5d52038 perf(t6): Part F - C17, C18 with evidence Refs #15
+cf14802 docs(lab7): respuestas de C12, C13 y C14 y declaracion de IA
+1815991 perf(t6): Part E - C14 with evidence
+3bb5947 perf(t6): Part E - C13 with evidence
+d95c552 perf(t6): Part E - C12 with evidence
+93d223a docs(lab7): respuestas de C01, C03, C04, C07 y C08 con evidencia
+2a65ba6 perf(t6): Part D - C07, C08 with evidence Refs #15
+c43fc4b perf(t6): Part D - C07 with evidence
+6eb17a8 perf(t6): Part C - C04 with evidence
+
+== Ficheros con cambios sin commitear en evidencia/docs ==
+   M docs/bitacora/lab7-ia.md
+  ?? docs/bitacora/lab7/evidencia/herramientas/20261213T180819Z_estado_lab7.txt
+  ?? scripts/ops/consolidar_lab7.sh
+  ?? scripts/ops/montar_respuestas.py
+
+== Evidencias por caso (6 fases) y si estan en Git ==
+C01  6/6  OK
+C03  6/6  OK
+C04  6/6  OK
+C07  6/6  OK
+C08  6/6  OK
+C12  6/6  OK
+C13  6/6  OK
+C14  6/6  OK
+C17  6/6  OK
+C18  6/6  OK
+
+== Commits de cada parte ==
+Part B:
+  c9e632b perf(t6): Part B - C01 with evidence
+Part C:
+  6eb17a8 perf(t6): Part C - C04 with evidence
+  52be9c0 perf(t6): Part C - C03 with evidence
+Part D:
+  2a65ba6 perf(t6): Part D - C07, C08 with evidence Refs #15
+  c43fc4b perf(t6): Part D - C07 with evidence
+Part E:
+  1815991 perf(t6): Part E - C14 with evidence
+  3bb5947 perf(t6): Part E - C13 with evidence
+  d95c552 perf(t6): Part E - C12 with evidence
+Part F:
+  cf333fb perf(t6): Part F - tool evidence for C17 Refs #15
+  5d52038 perf(t6): Part F - C17, C18 with evidence Refs #15
+Part G: SIN COMMIT
+
+== Respuestas ==
+Marcadores pendientes (TODO / PEGA / ESTUDIANTE / E0NN):
+Lineas 'Evidencia:' : 21
+C01: 3 citas a evidencia
+C03: 2 citas a evidencia
+C04: 2 citas a evidencia
+C07: 2 citas a evidencia
+C08: 2 citas a evidencia
+C12: 2 citas a evidencia
+C13: 2 citas a evidencia
+C14: 2 citas a evidencia
+C17: 2 citas a evidencia
+C18: 2 citas a evidencia
+
+== Declaracion de IA ==
+Marcadores PEGA AQUI: 0
+Menciones a scripts declarados:
+  datos_respuestas     3
+  montar_respuestas    1
+  montar_c14           3
+  estado_lab7          3
+
+== Scripts no rastreados ==
+  docs/bitacora/lab7/evidencia/herramientas/20261213T180819Z_estado_lab7.txt
+  scripts/ops/consolidar_lab7.sh
+  scripts/ops/montar_respuestas.py
+
+== Incidentes (Parte G) ==
+
+== salidas fuera de Git ==
+OK
+
+RESULTADO: hay puntos pendientes (revisa arriba)

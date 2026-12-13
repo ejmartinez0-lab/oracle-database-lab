@@ -1,0 +1,3 @@
+== EVIDENCIA alumno=E014 hora=2026-12-13T18:08:20Z origen=ops/datos_respuestas
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-12T17:44:22 scn=6116194
+Escrito: /tmp/datos-respuestas.md

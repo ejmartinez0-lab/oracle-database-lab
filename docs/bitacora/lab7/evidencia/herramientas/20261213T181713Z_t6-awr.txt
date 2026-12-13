@@ -1,0 +1,17 @@
+== EVIDENCIA alumno=E014 hora=2026-12-13T18:17:13Z origen=t6/awr
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-12T17:44:22 scn=6171630
+    DBMS_ADDM.ANALYZE_DB(:tarea, INI, FIN);
+                                 *
+ERROR at line 6:
+ORA-06550: line 6, column 34:
+PLS-00201: identifier 'INI' must be declared
+ORA-06550: line 6, column 5:
+PL/SQL: Statement ignored
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+ WHERE LOWER('top') = 'top' AND s.snap_id > INI AND s.snap_id <= FIN
+                                                                 *
+ERROR at line 7:
+ORA-00904: "FIN": invalid identifier
+Help: https://docs.oracle.com/error-help/db/ora-00904/
+

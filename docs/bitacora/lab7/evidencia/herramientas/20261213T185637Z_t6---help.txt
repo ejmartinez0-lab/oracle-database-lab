@@ -1,0 +1,3 @@
+== EVIDENCIA alumno=E014 hora=2026-12-13T18:56:37Z origen=t6/--help
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-12T17:44:22 scn=6176333
+sed: can't read scripts/t6/t6.sh: No such file or directory
