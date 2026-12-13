@@ -149,7 +149,7 @@ Los commits, las respuestas, los postmortems y la reflexión los he redactado y 
 - **Dónde lo usé:** Parte G (INC-608, INC-609 e INC-610) de `docs/bitacora/lab7-respuestas.md`
 - **Propósito:** pasar a la plantilla del fichero las respuestas que yo había redactado y completar la explicación de INC-609
 - **Qué hace:** da formato a mi texto y corrige la redacción de INC-609 (el trigger se desactivó). Los síntomas, causas, arreglos y cifras son míos y salen de mis evidencias
-- **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/incidentes/20261213T184923Z_INC-609_verificar.txt`
+- **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/incidentes/20261213T184642Z_INC-608_verificar.txt`, `docs/bitacora/lab7/evidencia/incidentes/20261213T184923Z_INC-609_verificar.txt`, `docs/bitacora/lab7/evidencia/incidentes/20261213T185159Z_INC-610_verificar.txt`
 
 ## Entrada 13 — `docs/bitacora/lab7-respuestas.md` (Parte H, reflexión)
 - **Herramienta:** Perplexity
