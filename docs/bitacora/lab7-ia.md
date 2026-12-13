@@ -160,5 +160,5 @@ Los commits, las respuestas, los postmortems y la reflexión los he redactado y 
 - **Código recibido:** apartado «Parte H · Reflexión» de `docs/bitacora/lab7-respuestas.md` y la orden `sed` para insertarlo
 - **Dónde lo usé:** reflexión de la Parte H de `docs/bitacora/lab7-respuestas.md`
 - **Propósito:** dar formato a mi reflexión y comprobar que las cifras coinciden con las evidencias
-- **Qué hace:** ajusta el formato y corrige una cita (C18 pasó a C13). La elección de C17 y las cifras son mías
+- **Qué hace:** ajusta el formato y corrige la etiqueta del caso del SPM (C18, no C13). La elección de C17 y las cifras son mías
 - **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/casos/20261213T100706Z_C17_solucionar.txt`

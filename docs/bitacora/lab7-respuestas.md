@@ -187,7 +187,7 @@ Evidencia: `20261213T100943Z_C18_diagnosticar.txt`, `20261213T100952Z_C18_observ
    - El plan nuevo se verificó antes de la carga con la prueba de humo de 20 búsquedas: `DISPLAY_CURSOR` mostró el `INDEX RANGE SCAN` con el predicado `access("CODIGO_POSTAL"=:B1)`.
 
    **Comparación con los otros cambios:**
-   - **C13 (SPM):** la mejora también fue grande (5.227 → 193 lecturas por ejecución, 41,5 ms → 15,7 ms), pero tiene más riesgo: hay que cargar la línea base desde AWR y convive con la causa raíz, las preferencias `SIZE 1`.
+   - **C18 (SPM):** la mejora también fue grande (5.227 → 193 lecturas por ejecución, 41,5 ms → 15,7 ms), pero tiene más riesgo: hay que cargar la línea base desde AWR y convive con la causa raíz, las preferencias `SIZE 1`.
    - **INC-608 (`METHOD_OPT`):** la mejora es real (estimación de 250.000 → 20.000 filas), pero toca una preferencia que afecta a futuras recogidas de estadísticas y hay que documentarla y vigilarla.
    - **INC-609 (trigger de logon):** desactivarlo devolvió las sesiones de `T6_APP` a modo `AUTO`, pero toca la configuración de memoria de una cuenta y exige conocer qué más dependía de él.
    - **INC-610 (`optimizer_index_cost_adj`):** el `RESET` vuelve al valor por defecto y la mejora es amplia, pero es un parámetro del optimizador de toda la PDB: afecta a todas las consultas y exige entender bien el cambio.
