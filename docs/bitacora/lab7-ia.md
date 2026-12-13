@@ -126,3 +126,15 @@ Los commits, las respuestas, los postmortems y la reflexión los he redactado y 
 - **Propósito:** ver la diferencia entre el plan predicho y el real, y localizar la conversión implícita
 - **Qué hace:** la IA me mostró cómo llamar a `DISPLAY_CURSOR` para obtener el plan real y cómo leer la sección `Predicate Information` para ver si hay `TO_NUMBER` o `TO_CHAR` sobre la columna. Lo ejecuté y confirmé que el plan real era un `TABLE ACCESS FULL` por la conversión.
 - **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/casos/20261212T190302Z_C07_diagnosticar.txt`
+
+## Entrada 11 — `scripts/ops/consolidar_lab7.sh`
+- **Herramienta:** Perplexity
+- **Prompt literal:**
+  ```text
+  hazme un script consolidador que los busque los prepare corrija y lo deje todo ok
+  ```
+- **Código recibido:** `scripts/ops/consolidar_lab7.sh`
+- **Dónde lo usé:** cierre de las Partes A a F: scripts de apoyo, rutas de `lab7-ia.md` y comprobaciones de evidencias
+- **Propósito:** copiar a `scripts/ops/` los scripts de apoyo, sustituir rutas de evidencia abreviadas por los ficheros reales y comprobar fases, cabeceras, respuestas y Git antes de entregar
+- **Qué hace:** Comprobar la corrección de la práctica hasta los incidentes
+- **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/herramientas/20261213T181130Z_consolidar_lab7.txt`
