@@ -1,0 +1,27 @@
+alumno=E014
+fecha=2026-12-13 18:33:11 usuario=SYS
+COUNT=20000 SUM_IMPORTE=5089922.29 MAX_FECHA=23-NOV-26 23:58:25
+--- PLAN (sql_id bh8v3ut0rfbsm, child 1) ---
+SQL_ID  bh8v3ut0rfbsm, child number 1
+-------------------------------------
+SELECT /*+ GATHER_PLAN_STATISTICS */ COUNT(*), SUM(importe), 
+MAX(fecha_pedido) FROM t6.pedido WHERE estado = 'P'
+ 
+Plan hash value: 1767728868
+ 
+-------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                            | Name             | Starts | E-Rows | A-Rows |   A-Time   | Buffers |
+-------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                     |                  |      1 |        |      1 |00:00:00.01 |     145 |
+|   1 |  SORT AGGREGATE                      |                  |      1 |      1 |      1 |00:00:00.01 |     145 |
+|   2 |   TABLE ACCESS BY INDEX ROWID BATCHED| PEDIDO           |      1 |  20000 |  20000 |00:00:00.01 |     145 |
+|*  3 |    INDEX RANGE SCAN                  | IX_T6_PED_ESTADO |      1 |  20000 |  20000 |00:00:00.01 |      39 |
+-------------------------------------------------------------------------------------------------------------------
+ 
+Predicate Information (identified by operation id):
+---------------------------------------------------
+ 
+   3 - access("ESTADO"='P')
+ 
+--- HISTOGRAMA ---
+ESTADO num_distinct=4 histogram=FREQUENCY buckets=4

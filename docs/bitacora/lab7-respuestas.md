@@ -98,7 +98,7 @@ Evidencia: `20261213T083336Z_C12_observar.txt`
 
 Ciclo: 1) pendientes con PUBLISH = FALSE y GATHER_TABLE_STATS, que se comprueba en DBA_TAB_PENDING_STATS (1.000.000) frente a DBA_TAB_STATISTICS. 2) Probar en sesión con optimizer_use_pending_statistics = TRUE y EXPLAIN PLAN, que se ve en PLAN_TABLE (185277). 3) PUBLISH_PENDING_STATS y PUBLISH = TRUE, con DBA_TAB_STATISTICS en STALE = NO. 4) Ensayo de restaurar con RESTORE_TABLE_STATS a un instante (ESTADO seguía en FREQUENCY), que se consulta en DBA_TAB_STATS_HISTORY. 5) LOCK_TABLE_STATS, con STATTYPE_LOCKED = ALL.
 
-Evidencia: `20261213T083711Z_C13_solucionar.txt`, `20261213T083826Z_C13_observar.txt`
+Evidencia: `20261213T083711Z_C13_solucionar.txt`, `20261213T083826Z_C13_observar.txt`, `20261213T173312Z_C13_histograma.txt`
 
 2. ¿Qué error obtuviste al recoger sobre estadísticas bloqueadas y cómo se recoge si de verdad hace falta?
 
