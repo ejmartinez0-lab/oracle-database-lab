@@ -139,24 +139,26 @@ Los commits, las respuestas, los postmortems y la reflexión los he redactado y 
 - **Qué hace:** Comprobar la corrección de la práctica hasta los incidentes
 - **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/herramientas/20261213T181130Z_consolidar_lab7.txt`
 
-## Entrada 12 — `docs/bitacora/lab7-respuestas.md` (Parte G, incidentes INC-608, INC-609 e INC-610)
-- **Prompt:**
+## Entrada 12 — `docs/bitacora/lab7-respuestas.md` (Parte G)
+- **Herramienta:** Perplexity
+- **Prompt literal:**
   ```text
   como te he dado las respuestas de los tres incidentes, ajusta al formato del fichero y dame las instrucciones para insertarlo
   ```
-- **Texto recibido:** las secciones de la Parte G reordenadas en los seis campos de la plantilla, y la orden `sed` para sustituir las líneas 148 a 170 del fichero
-- **Dónde lo usé:** Parte G de `docs/bitacora/lab7-respuestas.md`
-- **Propósito:** pasar a la plantilla de seis campos las respuestas que yo había redactado de cada incidente y completar la explicación de INC-609
-- **Qué hace:** el contenido técnico (síntomas, causas, arreglos, cifras y evidencias) es mío y sale de las evidencias de `incidentes/` y `herramientas/`. La IA solo reordenó mi texto en los campos de la plantilla, añadió las órdenes exactas del arreglo de INC-610 y corrigió la redacción de INC-609 (el trigger se desactivó, no se cambió una política) para que coincida con lo que hice
-- **Evidencia de ejecución:** incidentes verificados con `incidentes/20261213T184642Z_INC-608_verificar.txt`, `incidentes/20261213T184923Z_INC-609_verificar.txt` e `incidentes/20261213T185159Z_INC-610_verificar.txt`, y `scripts/lab7/09-verificacion-final.sh` en TODO OK el 2026-12-13
+- **Código recibido:** secciones de la Parte G de `docs/bitacora/lab7-respuestas.md` y la orden `sed` para insertarlas
+- **Dónde lo usé:** Parte G (INC-608, INC-609 e INC-610) de `docs/bitacora/lab7-respuestas.md`
+- **Propósito:** pasar a la plantilla del fichero las respuestas que yo había redactado y completar la explicación de INC-609
+- **Qué hace:** da formato a mi texto y corrige la redacción de INC-609 (el trigger se desactivó). Los síntomas, causas, arreglos y cifras son míos y salen de mis evidencias
+- **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/incidentes/20261213T184923Z_INC-609_verificar.txt`
 
 ## Entrada 13 — `docs/bitacora/lab7-respuestas.md` (Parte H, reflexión)
-- **Prompt:**
+- **Herramienta:** Perplexity
+- **Prompt literal:**
   ```text
-  la otra pregunta, respuesta mia: Pregunta 1 (obligatoria) — ¿Qué cambio dio más mejora por menos riesgo? [respuesta propia sobre C17]
+  la otra pregunta, respuesta mia: Pregunta 1 (obligatoria) — ¿Qué cambio dio más mejora por menos riesgo?
   ```
-- **Texto recibido:** mi respuesta de la pregunta 1 ajustada al formato del fichero, con la orden `sed` para insertarla bajo la línea `1.` de la reflexión, y tres correcciones de redacción: C18 pasó a C13 (los 5.227 → 193 lecturas son del caso del SPM), y se ajustó la descripción de INC-609 e INC-610 a lo que hice
-- **Dónde lo usé:** apartado «Parte H · Reflexión» de `docs/bitacora/lab7-respuestas.md`
-- **Propósito:** dar formato a mi reflexión y comprobar que las cifras citadas coincidieran con las evidencias de los casos
-- **Qué hace:** la elección de C17 y las cifras (p95 530 ms → 0,73 ms, 1.801 → 30.437 búsquedas, 5.244 → 97 lecturas) son mías y salen de las evidencias de C17. Comprobé el plan hash `2571571058` → `2982358210` con `grep` en `evidencia/casos/*C17*`
-- **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/casos/20261213T100657Z_C17_provocar.txt`, `20261213T100706Z_C17_solucionar.txt` y `scripts/lab7/09-verificacion-final.sh` en TODO OK el 2026-12-13
+- **Código recibido:** apartado «Parte H · Reflexión» de `docs/bitacora/lab7-respuestas.md` y la orden `sed` para insertarlo
+- **Dónde lo usé:** reflexión de la Parte H de `docs/bitacora/lab7-respuestas.md`
+- **Propósito:** dar formato a mi reflexión y comprobar que las cifras coinciden con las evidencias
+- **Qué hace:** ajusta el formato y corrige una cita (C18 pasó a C13). La elección de C17 y las cifras son mías
+- **Evidencia de ejecución:** `docs/bitacora/lab7/evidencia/casos/20261213T100706Z_C17_solucionar.txt`
