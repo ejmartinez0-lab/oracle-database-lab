@@ -39,7 +39,18 @@ CÓMO SE RELLENA
 
 ## Parte B · C03 · La clave ajena sin índice
 1. ¿Qué evento y qué petición (REQUEST) tenía el DELETE en 26ai, y sobre qué tabla apuntaba ROW_WAIT_OBJ#?
+
+   En 26ai el DELETE de bajas estaba ACTIVE en enq: TX - row lock contention desde hacía 87 s, y cafeteria estaba INACTIVE en SQL*Net message from client desde hacía 89 s (evidencia: 20261219T183437Z_C03_entender.txt).
+   En diagnosticar, la sesión 176 (bajas) esperaba a la 53 (cafeteria); la 176 tiene su TX en X(6) y una segunda fila TX con REQUEST S(4), y la 53 tenía TM de CUENTA y de MOVIMIENTO en RX(3) y un TX en X(6), con ROW_WAIT_OBJ# apuntando a MOVIMIENTO y la cuenta 10003 con 0 movimientos (evidencia: 20261219T183501Z_C03_diagnosticar.txt).
+   Sin índice en FK_MOV_CUENTA (MOVIMIENTO.ID_CUENTA → PK_CUENTA), el DELETE de la padre no puede comprobar si hay hijos sin esperar a toda transacción abierta en la hija; el TM RX(3) de cafeteria sobre MOVIMIENTO es solo la pista de que tiene un INSERT abierto en la hija (misma evidencia).
+   En 26ai eso se ve como una petición S(4) sobre el TX de esa transacción, y en versiones anteriores la misma causa se veía como enq: TM - contention (misma evidencia).
 2. Tiempo del DELETE antes y después del índice. ¿Por qué creaste el índice ONLINE?
+
+   Antes, la baja llevaba 87 s esperando en entender y seguía esperando en diagnosticar, sin terminar (evidencia: 20261219T183437Z_C03_entender.txt y 20261219T183501Z_C03_diagnosticar.txt).
+   Después, con el INSERT de la cafetería todavía abierto, Elapsed: 00:00:00.00 y 0 sesiones esperando (evidencia: 20261219T183622Z_C03_validar.txt).
+   Creé el índice ONLINE (CREATE INDEX u8.ix_mov_cuenta ON u8.movimiento (id_cuenta) ONLINE, Elapsed: 00:00:01.27, COLUMN_POSITION 1) para no bloquear el DML mientras se construye (evidencia: 20261219T183540Z_C03_solucionar.txt).
+   ONLINE no bloquea el DML mientras se construye, pero espera a que terminen las transacciones que ya estaban abiertas (evidencia: 20261219T183642Z_C03_observar.txt); por eso el kit terminó las dos sesiones antes de crearlo (evidencia: 20261219T183540Z_C03_solucionar.txt).
+   La segunda FK sin índice SYS_C009167 (CUENTA.ID_CLIENTE) no causó este bloqueo, pero conviene indexarla si CLIENTE recibe DELETE o cambios de clave (evidencia: 20261219T183501Z_C03_diagnosticar.txt).
 
 ## Parte B · C04 · La actualización perdida
 1. Saldo esperado y saldo obtenido. Dibuja (en texto) la secuencia de lecturas y escrituras que pierde el ingreso.
