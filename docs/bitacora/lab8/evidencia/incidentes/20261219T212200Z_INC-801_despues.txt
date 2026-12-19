@@ -1,4 +1,0 @@
-
-== Árbol de bloqueos (raíz = bloqueador; debajo, quien le espera)
-
-== Bloqueadores raíz y la orden para terminarlos (compruébalo antes: su transacción se DESHARÁ)
