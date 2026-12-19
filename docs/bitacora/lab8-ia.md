@@ -122,3 +122,29 @@ valora esta version: (seguido de la declaración)
 - **Propósito (para qué lo necesitaba):** La reflexión de la Parte E la pensé y la escribí yo. Usé la IA como tutor para revisar si estaba bien y para comprobar que cada dato que citaba cuadraba con mis evidencias, porque mi primera revisión había sido demasiado general. También para localizar los ficheros correctos y distinguir las evidencias válidas de INC-801 de los intentos descartados.
 - **Qué hace (con mis palabras; línea a línea si es SQL corto):** La respuesta no la escribió la IA. Me señaló varios errores de contenido: que el saldo 1000 estaba citado en un fichero que mostraba 1015, que un SELECT no espera en un bloqueo de fila (solo los escritores), que «Diagnosticar antes de matar» ya estaba hecho y no era un cambio real, que «Oracle terminó solo la sesión» no tenía evidencia y se quitó, y que la nota de verificación y la declaración de IA no iban dentro de la respuesta. También me pidió repartir mejor las citas (_parametros, _verificar, _matar) y separar prevención (max_idle_blocker_time) de vigilancia. Sobre los ficheros, me dio las rutas reales (casos/ e incidentes/) y me avisó de que un C01_diagnosticar de lab7 no valía. En INC-801 me ayudó a distinguir los intentos descartados de la serie válida: hubo varias rondas (romper a las 20:52, 21:13 y 21:37; verificar a las 20:58, 21:14, 21:22 y 21:39), y la serie final es la de las 21:37 a las 21:39 (romper, diagnosticar, parametros, matar, despues, verificar); repetí el incidente porque mis primeras capturas no tenían bien la cabecera de autoría. Después me dio un bloque de grep; con mi salida contrasté cada dato (18/50/211 contra 216, 70 s, pantalla-ana, 1015, 211,29976 a 78 s, los tres waiters y el parámetro de 0 a 5) y solo ajusté «matar» a «terminar la sesión de Ana». El cat >> añade el texto al final del fichero sin tocar lo anterior, y git diff --stat confirmó que solo había 6 líneas nuevas.
 - **Evidencia de ejecución (archivo de docs/bitacora/lab8/evidencia con mi cabecera):** no aplica (solo lectura de ficheros y Git, sin salida de la base de datos). Las cifras comprobadas están en casos/20261219T181207Z_C01_diagnosticar.txt, la última versión de C01_validar e incidentes/20261219T213818Z_INC-801_diagnosticar.txt, 20261219T213819Z_INC-801_parametros.txt y 20261219T213915Z_INC-801_verificar.txt; la serie válida de INC-801 es la de las 21:37 a las 21:39.
+
+## Entrada 8
+- **Herramienta:** Perplexity (asistente de IA)
+- **Prompt (literal, copiado tal cual):**
+```text
+examina el estado del repositorio
+
+pero no he hecho el pull request
+
+no, revisa que no haya error con el #
+
+no hay manera de arreglar eso?
+```
+- **Código recibido (el fragmento, o la ruta del archivo donde está):**
+```bash
+git tag -d lab8-final
+git push origin :refs/tags/lab8-final
+git branch backup-conc8
+git filter-branch -f --msg-filter 'sed "s/^Refs #8$/Refs #17/"' lab7-final..HEAD
+git log lab7-final..HEAD --format=%B | grep -c "Refs #8"
+git push --force-with-lease origin conc8-concurrencia
+```
+- **Dónde lo usé (parte, script o pregunta):** Parte E.3, antes de abrir el Pull Request, para corregir dos incidencias de entrega en la rama conc8-concurrencia.
+- **Propósito (para qué lo necesitaba):** Dos cosas. La primera, dos commits (Part B y Part E) llevaban «Refs #8", pero mi Issue del Lab 8 es el #17 y el #8 es el PR del Lab 4. La segunda, creé la etiqueta lab8-final desde main antes de fusionar el PR, así que apuntaba a un commit sin el trabajo del Lab 8.
+- **Qué hace (con mis palabras; línea a línea si es SQL corto):** La IA consultó en solo lectura mi repositorio de GitHub (PR, Issues, etiquetas y commits) y me señaló los dos errores. No escribió nada en el repositorio, y los commits y los pushes los hice yo. git tag -d y el push con los dos puntos borran la etiqueta equivocada en local y en el remoto. git branch crea una copia de seguridad de la rama. git filter-branch recorre los commits entre lab7-final y HEAD y, con sed, cambia «Refs #8» por «Refs #17» en el mensaje de cada uno, sin tocar el contenido. El grep -c comprueba que ya no queda ninguno, y push --force-with-lease sube la rama reescrita solo si nadie más la había cambiado. Lo hice antes de abrir el PR, porque la política prohíbe reescribir el historial una vez abierto.
+- **Evidencia de ejecución (archivo de docs/bitacora/lab8/evidencia con mi cabecera):** no aplica (son comandos de Git, sin salida de la base de datos). Resultado en mi terminal: el grep dio 0, la rama se actualizó con «forced update» (15ed5c0...efc8884) y 09-verificacion-final.txt volvió a dar TODO OK.
