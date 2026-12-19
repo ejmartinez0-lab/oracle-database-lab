@@ -11,7 +11,16 @@ CÓMO SE RELLENA
 
 ## Parte B · C01 · La sesión bloqueadora
 1. En el árbol de `t8 bloqueos`, ¿quién bloqueaba, en qué estado (STATUS) y cuántos segundos llevaba así? ¿Cuántas sesiones esperaban y qué evento?
+
+   Bloqueaba SID 216 (SERIAL# 48340), acción pantalla-ana, en estado INACTIVE y con 70 s de inactividad; las tres sesiones que esperaban (SID 18, 211 y 50) llevaban 63, 64 y 65 s en "enq: TX - row lock contention" (evidencia: 20261219T181207Z_C01_diagnosticar.txt).
+   El recurso es TX 393223/1276 en X(6) con BLOCK=1 sobre la fila cuenta 1 (Ana), con la transacción iniciada a las 18:10:56 y 1 registro de undo (misma evidencia).
+   Sé que está abandonado porque el bloqueador está INACTIVE y su última sentencia ya terminó: no está trabajando, solo retiene el bloqueo (misma evidencia).
 2. ¿Por qué no se arregla subiendo el aislamiento ni reiniciando la base? ¿Qué hace MAX_IDLE_BLOCKER_TIME y qué valor pusiste?
+
+   Subir el aislamiento no arregla nada porque el bloqueo TX en X(6) dura hasta el final de la transacción, y el aislamiento de las sesiones que esperan no cambia eso; reiniciar la base solo desharía la transacción de Ana (síntoma), no la causa (evidencia: 20261219T181207Z_C01_diagnosticar.txt).
+   MAX_IDLE_BLOCKER_TIME afecta a sesiones bloqueadoras inactivas y, al cumplirse el plazo, las mata y deshace su transacción; puse max_idle_blocker_time = 5 (minutos) (evidencia: 20261219T181517Z_C01_solucionar.txt).
+   Tras observar se devuelve a 0 en el aula (evidencia: 20261219T181619Z_C01_observar.txt).
+   El KILL lo ejecuté a mano en TERMINAL 2 con ALTER SYSTEM KILL SESSION '216,48340' IMMEDIATE, así que no está en ningún archivo; con eso las tres transferencias avanzaron, la cuenta 1 acabó en 1015 (evidencia: 20261219T181601Z_C01_validar.txt y la salida de observar) y el -10 de Ana se deshizo con la sesión.
 
 ## Parte B · C02 · El interbloqueo (ORA-00060)
 1. Copia las dos filas del grafo (*deadlock graph*) y explica qué tenía y qué pedía cada sesión.
