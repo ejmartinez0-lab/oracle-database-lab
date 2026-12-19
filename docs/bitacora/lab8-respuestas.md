@@ -95,7 +95,17 @@ Ojo con no mezclarlos: NOWAIT, WAIT n y SKIP LOCKED son cláusulas de SELECT ...
 
 ## Parte B · C14 · Lectura consistente del cuadre
 1. DIFERENCIA con READ COMMITTED, con SERIALIZABLE y con READ ONLY. ¿Por qué cambia, si cada consulta es consistente por sí sola?
+
+Con READ COMMITTED, DIFERENCIA=500 (evidencia: 20261219T191919Z_C14_entender.txt); con SERIALIZABLE, DIFERENCIA=0 (evidencia: 20261219T191925Z_C14_diagnosticar.txt); con READ ONLY, DIFERENCIA=0 en el informe corregido (evidencia: 20261219T191932Z_C14_validar.txt; en diagnosticar solo se prueba que prohíbe escribir y ahí no sale la DIFERENCIA).
+Cambia porque READ COMMITTED da una foto por sentencia: cada SELECT ve lo confirmado al empezar esa sentencia, así que dos consultas de la misma transacción pueden ver cosas distintas y la DIFERENCIA sale 500 (evidencia: 20261219T191919Z_C14_entender.txt).
+SERIALIZABLE y READ ONLY dan una foto de toda la transacción: todas las consultas ven lo confirmado al inicio, así que la DIFERENCIA es 0 (evidencia: 20261219T191925Z_C14_diagnosticar.txt y 20261219T191932Z_C14_validar.txt).
+Cada consulta es consistente por sí sola en los tres niveles; lo que cambia es si la foto es por sentencia o por transacción (misma evidencia).
 2. ¿Qué error dio el UPDATE dentro de READ ONLY? ¿Qué precio tiene alargar una transacción de solo lectura (piensa en el undo y en ORA-01555)?
+
+El UPDATE dentro de READ ONLY dio ORA-01456: may not perform insert, delete, update operation inside a READ ONLY transaction (evidencia: 20261219T191925Z_C14_diagnosticar.txt).
+El precio de alargar la transacción es el undo: la foto del inicio se reconstruye con undo, y en mi caso undo_tablespace = UNDOTBS1 y undo_retention = 900 (misma evidencia).
+Si la transacción es muy larga y ese undo ya se reutilizó, la foto antigua ya no se puede reconstruir y da ORA-01555, como en C05 (evidencia: 20261219T191934Z_C14_observar.txt).
+En mi caso el ingreso de 500 se mantuvo y la cuenta 1 queda en 1500 con 0 sesiones esperando, lo que demuestra que el informe no bloqueó al escritor (evidencia: 20261219T191932Z_C14_validar.txt).
 
 ## Parte C · C05 · ORA-01555
 1. Tamaño del undo, AUTOEXTENSIBLE, UNDO_RETENTION y a qué segundo falló el informe. ¿Qué dicen MAXQUERYLEN y SSOLDERRCNT de V$UNDOSTAT?
