@@ -24,7 +24,18 @@ CÓMO SE RELLENA
 
 ## Parte B · C02 · El interbloqueo (ORA-00060)
 1. Copia las dos filas del grafo (*deadlock graph*) y explica qué tenía y qué pedía cada sesión.
+
+   TX-00040011-0000044C-CE1992F3-00000000: bloqueador proceso 84, sesión 44, holds X, serial 28944. Esperador proceso 85, sesión 222, waits X, serial 52971.
+   TX-0008001F-000004F9-CE1992F3-00000000: bloqueador proceso 85, sesión 222, holds X, serial 52971. Esperador proceso 84, sesión 44, waits X, serial 28944.
+   En la primera fila, la sesión 44 tiene el recurso en X y la sesión 222 lo espera en X; en la segunda, la 222 tiene el recurso en X y la 44 lo espera en X (evidencia: 20261219T182557Z_C02_diagnosticar.txt).
+   Las dos filas se cruzan: cada sesión tiene una cosa y espera la otra, y eso es el ciclo del deadlock; el alert log lo registra a las 18:24:21 con la traza FREE_ora_5185.trc (misma evidencia).
+   Del grafo no asigno L1 ni L2: solo puedo afirmar lo de las sesiones 44 y 222, no cuál era cada lote (misma evidencia).
 2. ¿Qué deshizo Oracle exactamente (la sentencia o la transacción)? ¿Por qué el orden fijo de bloqueo lo evita?
+
+   Ojo: Oracle con ORA-00060 hace rollback de la sentencia víctima, no de toda la transacción; la transacción sigue abierta y luego el manejador WHEN OTHERS del lote (código en 20261219T182422Z_C02_provocar.txt) hace ROLLBACK explícito, INSERT, COMMIT y RAISE.
+   En provocar, L1 recibe ORA-00060 a los 7,3 s y L2 termina a la vez; en entender (20261219T182533Z_C02_entender.txt) L1 queda con ORA-00060 y L2 con OK, con saldos 201=1020 y 202=980 y suma 2000.
+   El orden fijo lo evita porque el cursor hace SELECT ... WHERE id_cuenta IN (p_origen, p_destino) ORDER BY id_cuenta FOR UPDATE, con el comentario "orden fijo: menor id primero": ambas transferencias piden primero la cuenta menor, así que una espera a la otra y no se quedan cada una con una fila esperando la otra (evidencia: 20261219T182825Z_C02_solucionar.txt).
+   En validar salen 0 ORA-00060, 2 transferencias OK y 201=1010, 202=990 (evidencia: 20261219T182858Z_C02_validar.txt); en observar, L1 OK a las 18:28:55 y L2 OK a las 18:28:57, unos 2 s después porque L2 espera a que L1 confirme (evidencia: 20261219T182925Z_C02_observar.txt).
 
 ## Parte B · C03 · La clave ajena sin índice
 1. ¿Qué evento y qué petición (REQUEST) tenía el DELETE en 26ai, y sobre qué tabla apuntaba ROW_WAIT_OBJ#?
