@@ -163,21 +163,21 @@ Demuestran que la instancia se recuperó sola al abrir, sin intervención mía.
 
 **Respuesta 2.** Con `TEMP_UNDO_ENABLED = FALSE` la carga de 20 000 filas en la tabla temporal generó 124 748 bytes de redo, y con `TRUE` solo 280 bytes (evidencia: `20261219T201812Z_C15_diagnosticar.txt`). La razón es que con `TRUE` el undo de la tabla temporal va a TEMP y casi no pasa por el redo, así que la diferencia es enorme. Al cambiar `UNDO_TABLESPACE`, `UNDOTBS1` quedó en `OFFLINE` con 10 segmentos y `UNDO_L8B` en `ONLINE` con 10 segmentos (evidencia: `20261219T201812Z_C15_diagnosticar.txt`). El estado era `OFFLINE` y no `PENDING OFFLINE` porque no había transacciones activas en el undo antiguo; si las hubiera habido, el antiguo se habría quedado en `PENDING OFFLINE` hasta que terminaran. Solo hay un undo activo por instancia o PDB.
 
-## Parte D · Incidente 1 · INC-8NN
-- **Síntoma (con números):**
-- **Pasos del PB-8 seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita) y qué precio aceptas:**
+## Parte D · Incidente 1 · INC-801
+- **Síntoma (con números):** Las transferencias de la cuenta 114 no terminaban. Había 3 sesiones del módulo INC-801 esperando con `enq: TX - row lock contention` sobre `CUENTA`, y el saldo seguía en 1000 en lugar de 1015 (evidencia: `20261219T211404Z_INC-801_diagnosticar.txt` y `20261219T211428Z_INC-801_verificar.txt`).
+- **Pasos del PB-8 seguidos (herramientas y vistas):** Ejecuté `t8 bloqueos`, que muestra el árbol de bloqueos con sus vistas de sesiones. La raíz era la sesión 60,62022, en estado `INACTIVE` desde hacía 28 s, con evento `SQL*Net message from client` y acción `pantalla`. Le esperaban 3 sesiones (51, 56 y 222) y `t8` propuso `ALTER SYSTEM KILL SESSION '60,62022' IMMEDIATE`. Después ejecuté `t8 parametros` y vi `max_idle_blocker_time = 0` (evidencia: `20261219T211405Z_INC-801_parametros.txt`).
+- **Causa raíz:** Una sesión de pantalla abrió una transacción con un UPDATE sobre la cuenta 114 y se quedó inactiva sin COMMIT ni ROLLBACK. Mantenía el bloqueo de fila y las tres transferencias esperaban. Nada la terminaba, porque `max_idle_blocker_time` estaba en 0, es decir, desactivado.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** En la PDB ejecuté `ALTER SESSION SET CONTAINER = FREEPDB1;` y `ALTER SYSTEM SET max_idle_blocker_time = 5 SCOPE=BOTH;`. Durante la resolución vi que en CDB$ROOT el parámetro se había quedado a 5 por error, así que lo devolví a 0 con `ALTER SYSTEM SET max_idle_blocker_time = 0 SCOPE=BOTH;`, quedando raíz = 0 y FREEPDB1 = 5. Elegí corregir la causa, que es que nada terminaba a los bloqueadores inactivos, en lugar de solo matar la sesión, porque matarla habría resuelto este caso pero no el siguiente. Cuando fui a matar la sesión con `t8 matar 60`, ya no existía: llevaba unos 8 minutos inactiva, más que el límite de 5. No tengo capturado el alert log que demuestre el kill automático, así que lo razonable es que Oracle la hubiera terminado al superar el plazo, y en cualquier caso las transferencias en espera se confirmaron (observado en terminal; árbol vacío en `20261219T212200Z_INC-801_despues.txt`).
+- **Verificación (archivo de evidencia con todo OK):** `20261219T212211Z_INC-801_verificar.txt`: 0 sesiones esperando, saldo 1015 y `MAX_IDLE_BLOCKER_TIME` = 5 minutos. El árbol de bloqueos quedó vacío (evidencia: `20261219T212200Z_INC-801_despues.txt`).
+- **Prevención (qué evitaría que se repita) y qué precio aceptas:** Dejar `max_idle_blocker_time = 5` de forma permanente en la PDB. El precio es que una sesión legítima que se quede más de 5 minutos inactiva con filas bloqueadas será terminada y perderá su transacción, así que la aplicación debe saber reconectar y repetir.
 
-## Parte D · Incidente 2 · INC-8NN
-- **Síntoma (con números):**
-- **Pasos del PB-8 seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita) y qué precio aceptas:**
+## Parte D · Incidente 2 · INC-804
+- **Síntoma (con números):** Los informes de cierre tardaban hasta 34 minutos (unos 2040 s) y la retención del undo era de solo 300 s, así que corrían el riesgo de fallar con ORA-01555 (evidencia: `20261219T212243Z_INC-804_romper.txt`).
+- **Pasos del PB-8 seguidos (herramientas y vistas):** Ejecuté `t8 undo`, que combina `V$PARAMETER`, `DBA_TABLESPACES`, `DBA_DATA_FILES`, `DBA_UNDO_EXTENTS` y `V$UNDOSTAT`. Vi `undo_retention = 300`, `undo_tablespace = UNDO_L8` con 10 MB, no autoextensible (`MAX_MB` 0) y `NOGUARANTEE`. `V$UNDOSTAT` mostraba una consulta más larga de 279 s en la última ventana y todavía 0 errores ORA-01555 y ORA-30036 (evidencia: `20261219T212248Z_INC-804_diagnosticar.txt`).
+- **Causa raíz:** Alguien «optimizó» el undo de la PDB: un tablespace de 10 MB fijos y una retención de 300 s, muy por debajo de los 2040 s del informe. Con un undo tan pequeño, el undo necesario para la lectura consistente se reutiliza antes de que el informe termine.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** En FREEPDB1 ejecuté `ALTER DATABASE DATAFILE '/opt/oracle/product/26ai/dbhomeFree/dbs/undo_l8_01.dbf' AUTOEXTEND ON NEXT 10M MAXSIZE 1G;`, luego el mismo fichero con `RESIZE 200M;` y por último `ALTER SYSTEM SET undo_retention = 2400 SCOPE=BOTH;`. Fijé 2400 s porque cubre los 34 min (2040 s) con margen, y el undo autoextensible deja que el tablespace crezca cuando haga falta.
+- **Verificación (archivo de evidencia con todo OK):** `20261219T212353Z_INC-804_verificar.txt`: el informe de cierre termina leyendo 200000 filas con los lotes en marcha, `UNDO_RETENTION` = 2400 s y el undo es autoextensible. `UNDO_L8` queda en 200 MB con máximo de 1024 MB (evidencia: `20261219T212321Z_INC-804_despues.txt`).
+- **Prevención (qué evitaría que se repita) y qué precio aceptas:** Mantener `undo_retention` por encima del informe más largo y el undo autoextensible con un tope, no fijo y pequeño. El precio es más espacio en disco, hasta 1 GB, y no usé `GUARANTEE` porque podría hacer fallar a los DML si el undo se llena.
 
 ## Parte E · Reflexión
 1. De los once casos ★, ¿cuál se parece más a algo que hayas visto en una aplicación real o en tus prácticas? ¿Qué harías distinto ahora?

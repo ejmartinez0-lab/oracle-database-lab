@@ -1,0 +1,4 @@
+== EVIDENCIA alumno=E014 hora=2026-12-19T21:13:44Z origen=t8/INC-801_romper
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-19T20:04:25 scn=8418355
+== INC-801 · romper · alumno E014 · semilla 14
+Roto: las transferencias de la cuenta 114 no terminan.

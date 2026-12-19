@@ -1,0 +1,27 @@
+
+NAME                         VALUE
+---------------------------- --------------------
+temp_undo_enabled            FALSE
+undo_retention               2400
+undo_tablespace              UNDO_L8
+
+TABLESPACE_N         MB AUT     MAX_MB RETENTION
+------------ ---------- --- ---------- -----------
+UNDOTBS1            445 YES   33554432 NOGUARANTEE
+UNDO_L8             200 YES       1024 NOGUARANTEE
+
+TABLESPACE_N STATUS            MB
+------------ --------- ----------
+UNDOTBS1     EXPIRED         30.1
+UNDOTBS1     UNEXPIRED       11.1
+UNDO_L8      EXPIRED           .6
+UNDO_L8      UNEXPIRED         .6
+
+DESDE HASTA   UNDOBLKS   TXNCOUNT MAXQUERYLEN RETENCION_AJUSTADA  ORA_01555  ORA_30036
+----- ----- ---------- ---------- ----------- ------------------ ---------- ----------
+21:14 21:23         21        173         279               2400          0          0
+21:04 21:14       4876        719           0               2400          0          0
+20:54 21:04        234        196           0               2400          0          0
+20:44 20:54         58        137           0                900          0          0
+20:34 20:44          2        130           0                900          0          0
+20:24 20:34         34         83           0                900          0          0
