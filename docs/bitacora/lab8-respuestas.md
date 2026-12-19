@@ -67,7 +67,17 @@ CÓMO SE RELLENA
 
 ## Parte B · C09 · ORA-00054 y la cola de pagos
 1. ¿Qué sesión, MODULE/ACTION y modo (LOCKED_MODE) tenía la tabla cuando falló el ALTER TABLE? ¿Cuánto valía DDL_LOCK_TIMEOUT?
+
+El ALTER TABLE falló con ORA-00054 sobre un bloqueo TM (recurso 76888, "Table"), porque el DDL necesita la tabla en exclusiva y no pudo esperar: ddl_lock_timeout valía 0, así que no espera ni un segundo (evidencia: 20261219T191107Z_C09_entender.txt y 20261219T191109Z_C09_diagnosticar.txt).
+La tabla la tenía el SID 176, MODULE L8-C09, ACTION cobros, en estado INACTIVE desde hacía 7 s y con PAGO_PENDIENTE en modo RX(3); ese RX(3) es lo que impide el TM exclusivo del ALTER (evidencia: 20261219T191109Z_C09_diagnosticar.txt).
+El SELECT ... FOR UPDATE NOWAIT también falló al instante, con ORA-00054 y ORA-40097 y el XID 7.11.1096 (evidencia: 20261219T191107Z_C09_entender.txt).
+Para encontrar al bloqueador, el propio mensaje de ORA-00054 da el recurso (aquí 458763 y 1096 para el TX, y 76888 y 0 para la tabla) y con eso se cruza con GV$LOCK y GV$SESSION (misma evidencia).
 2. ¿Qué filas cogió el segundo cobrador con SKIP LOCKED y cuántos segundos esperó el ALTER TABLE con DDL_LOCK_TIMEOUT = 60? ¿Qué diferencia hay entre NOWAIT, WAIT n y SKIP LOCKED?
+
+El segundo cobrador con SKIP LOCKED cogió los pagos 3, 4, 5 y 6 (importes 30, 40, 50 y 60), y se saltó el 1 y el 2 que tenía reservados la sesión de cobros (evidencia: 20261219T191119Z_C09_solucionar.txt).
+El ALTER TABLE con ddl_lock_timeout = 60 esperó 5,25 s (Elapsed: 00:00:05.25) hasta que el cobro cerró su sesión, y entonces terminó con "Table altered" (misma evidencia).
+Con mis palabras: NOWAIT falla al instante si la fila está ocupada; WAIT n espera hasta n segundos y si no la consigue falla; SKIP LOCKED no espera, simplemente salta las filas ocupadas y sigue con las libres, que es lo que quiere una cola de trabajo (evidencia: 20261219T191124Z_C09_observar.txt).
+Ojo con no mezclarlos: NOWAIT, WAIT n y SKIP LOCKED son cláusulas de SELECT ... FOR UPDATE; el tiempo de espera del DDL es otro parámetro aparte, ddl_lock_timeout, que se pone en la sesión del script de mantenimiento (evidencia: 20261219T191124Z_C09_observar.txt).
 
 ## Parte B · C13 · SAVEPOINT y LOCK TABLE
 1. Saldos de 501, 502 y 503 antes y después del arreglo. ¿Qué deshace ROLLBACK TO SAVEPOINT, qué deja y por qué la transacción sigue abierta?
