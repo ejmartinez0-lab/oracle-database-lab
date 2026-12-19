@@ -128,6 +128,19 @@ Con el arreglo de 200 MB con autoextensión y undo_retention de 1800 s, validar 
 1. Bloques y MB de undo que necesitaba la carga (USED_UBLK) y tamaño del undo cuando falló.
 2. ¿Qué pasaría con la atomicidad si partieras la carga en lotes con COMMIT? ¿Cuándo lo aceptarías?
 
+PREGUNTA 1
+En mi caso la carga necesitaba 5651 bloques y 44.1 MB de undo, con 200000 rows updated, y esa cifra sale ya con el undo ampliado (evidencia: 20261219T195627Z_C06_validar.txt).
+Cuando falló, el undo era UNDO_L8 de 10 MB y AUT NO (evidencia: 20261219T195610Z_C06_provocar.txt y 20261219T195614Z_C06_diagnosticar.txt), así que necesitaba más de cuatro veces el espacio disponible.
+El fallo fue ORA-30036: unable to extend segment by 8 in undo tablespace 'UNDO_L8', con Elapsed 00:00:01.29 (evidencia: 20261219T195613Z_C06_entender.txt).
+Ese error quiere decir que el tablespace de undo se quedó sin sitio para crecer y la sentencia no pudo reservar más; lo que haría es darle más espacio al tablespace o esperar a que las transacciones abiertas confirmen para liberar (fuente: [docs.oracle.com/error-help/db/ora-30036/](https://docs.oracle.com/error-help/db/ora-30036/)).
+En diagnosticar vi UNEXPIRED 8.4 MB y EXPIRED 0.6 MB, y en V$UNDOSTAT franja 19:54: UNDOBLKS 1006, ORA_01555 0 y SIN_ESPACIO 1 (evidencia: 20261219T195614Z_C06_diagnosticar.txt); la fila de las 19:44 que sale en la misma consulta (10931 bloques y un ORA_01555) la descarto porque corresponde a la franja del caso C05, no a esta carga.
+
+PREGUNTA 2
+En mi caso la sentencia falló y se deshizo entera con ROLLBACK y Rollback complete, así que no quedó nada a medias (evidencia: 20261219T195613Z_C06_entender.txt).
+Si partiera la carga en lotes con COMMIT, cada lote sería una transacción distinta: si uno falla, los anteriores ya están confirmados y la carga queda a medias, perdiendo la atomicidad.
+Un ejemplo de cuándo lo aceptaría: trocear mi carga de 200000 filas por rangos de ID_MOV (por ejemplo de 10000 en 10000), llevando en una tabla de control el último rango confirmado, de forma que si un lote falla sé exactamente por dónde iba y puedo reanudar sin duplicar; solo tendría sentido si no necesito que toda la carga cambie a la vez.
+Además, UNDO_L8 figura como NOGUARANTEE (evidencia: 20261219T195614Z_C06_diagnosticar.txt), y como retiene observar, el COMMIT por lotes traslada el problema a los lectores con ORA-01555 (evidencia: 20261219T195630Z_C06_observar.txt); es lo mismo que vimos en C05: confirmar más a menudo libera undo antes y perjudica a quien está leyendo.
+
 ## Parte C · C12 · Recuperación de la instancia
 1. ¿Qué valores tenían las cuentas 1 y 2 tras la caída y por qué una sobrevive y la otra no? Copia las líneas del alert log que lo prueban.
 2. ¿Qué parte hace el roll forward (redo) y qué parte el rollback (undo)? ¿Por qué no hubo que restaurar nada?
