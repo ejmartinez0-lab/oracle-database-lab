@@ -31,7 +31,17 @@ CÓMO SE RELLENA
 
 ## Parte B · C13 · SAVEPOINT y LOCK TABLE
 1. Saldos de 501, 502 y 503 antes y después del arreglo. ¿Qué deshace ROLLBACK TO SAVEPOINT, qué deja y por qué la transacción sigue abierta?
+
+   Antes del arreglo, tras el fallo, los saldos quedan 501=1000, 502=1000 y 503=0; después del arreglo quedan 501=900, 502=1100 y 503=0, con la comisión pendiente registrada (evidencia: 20261219T174608Z_C13_entender.txt y 20261219T174830Z_C13_validar.txt).
+   En el diagnóstico, ROLLBACK TO SAVEPOINT antes_destino deshace el UPDATE posterior al savepoint (el +100 a 502) y conserva el -100 de 501: 501=900 y 502=1000 (evidencia: 20261219T174702Z_C13_diagnosticar.txt, bloque 1).
+   La transacción sigue abierta porque ROLLBACK TO solo rebobina hasta el savepoint, no cierra la transacción; LOCAL_TRANSACTION_ID devuelve 9.6.1303 y no "(ninguna)", lo que demuestra que sigue activa (misma evidencia).
+   La transacción termina de verdad con COMMIT o con ROLLBACK sin TO; en el procedimiento corregido se hace ROLLBACK TO antes_comision, se inserta en pago_pendiente y luego COMMIT, dando PAGO OK (evidencia: 20261219T174738Z_C13_solucionar.txt).
 2. ¿Por qué S2, que ya esperaba la fila 502, siguió esperando tras el ROLLBACK TO, y S3 sí la obtuvo? ¿Qué modo TM tenía la tabla y por qué SHARE NOWAIT dio ORA-00054 y ROW SHARE no?
+
+   S2 es SID 44 y S1 es SID 176; S2 aparece esperando "enq: TX - row lock contention" con blocking_session 176 (evidencia: 20261219T174702Z_C13_diagnosticar.txt, bloque 2).
+   El matiz técnico: tras ROLLBACK TO SAVEPOINT antes_destino, la fila 502 ya no tiene el bloqueo de S1, pero S2 sigue en la cola de espera de la transacción de S1, no de la fila; por eso no avanza hasta el ROLLBACK de S1 en el segundo 11,3 (misma evidencia y teoría de 20261219T174856Z_C13_observar.txt).
+   S3 sí obtiene la fila 502 al instante con SELECT ... FOR UPDATE NOWAIT porque llega cuando la fila ya está libre; no es solo "por ser sesión nueva", sino porque S2 espera a la transacción de S1 y S3 pide la fila directamente (misma evidencia).
+   Durante el UPDATE, V$LOCK muestra para CUENTA un TM en LMODE=RX(3) de SID 176; RX convive con RS(2) ROW SHARE pero choca con S(4) SHARE, por eso SHARE NOWAIT da ORA-00054 y ROW SHARE NOWAIT funciona (evidencia: 20261219T174702Z_C13_diagnosticar.txt, bloque 3 y 20261219T174856Z_C13_observar.txt).
 
 ## Parte B · C14 · Lectura consistente del cuadre
 1. DIFERENCIA con READ COMMITTED, con SERIALIZABLE y con READ ONLY. ¿Por qué cambia, si cada consulta es consistente por sí sola?
