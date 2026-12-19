@@ -32,7 +32,7 @@ CÓMO SE RELLENA
    Del grafo no asigno L1 ni L2: solo puedo afirmar lo de las sesiones 44 y 222, no cuál era cada lote (misma evidencia).
 2. ¿Qué deshizo Oracle exactamente (la sentencia o la transacción)? ¿Por qué el orden fijo de bloqueo lo evita?
 
-   Ojo: Oracle con ORA-00060 hace rollback de la sentencia víctima, no de toda la transacción; la transacción sigue abierta y luego el manejador WHEN OTHERS del lote (código en 20261219T182422Z_C02_provocar.txt) hace ROLLBACK explícito, INSERT, COMMIT y RAISE.
+   Oracle con ORA-00060 hace rollback de la sentencia víctima, no de toda la transacción; la transacción sigue abierta y luego el manejador WHEN OTHERS del lote (código en 20261219T182422Z_C02_provocar.txt) hace ROLLBACK explícito, INSERT, COMMIT y RAISE.
    En provocar, L1 recibe ORA-00060 a los 7,3 s y L2 termina a la vez; en entender (20261219T182533Z_C02_entender.txt) L1 queda con ORA-00060 y L2 con OK, con saldos 201=1020 y 202=980 y suma 2000.
    El orden fijo lo evita porque el cursor hace SELECT ... WHERE id_cuenta IN (p_origen, p_destino) ORDER BY id_cuenta FOR UPDATE, con el comentario "orden fijo: menor id primero": ambas transferencias piden primero la cuenta menor, así que una espera a la otra y no se quedan cada una con una fila esperando la otra (evidencia: 20261219T182825Z_C02_solucionar.txt).
    En validar salen 0 ORA-00060, 2 transferencias OK y 201=1010, 202=990 (evidencia: 20261219T182858Z_C02_validar.txt); en observar, L1 OK a las 18:28:55 y L2 OK a las 18:28:57, unos 2 s después porque L2 espera a que L1 confirme (evidencia: 20261219T182925Z_C02_observar.txt).
@@ -68,16 +68,16 @@ CÓMO SE RELLENA
 ## Parte B · C09 · ORA-00054 y la cola de pagos
 1. ¿Qué sesión, MODULE/ACTION y modo (LOCKED_MODE) tenía la tabla cuando falló el ALTER TABLE? ¿Cuánto valía DDL_LOCK_TIMEOUT?
 
-El ALTER TABLE falló con ORA-00054 sobre un bloqueo TM (recurso 76888, "Table"), porque el DDL necesita la tabla en exclusiva y no pudo esperar: ddl_lock_timeout valía 0, así que no espera ni un segundo (evidencia: 20261219T191107Z_C09_entender.txt y 20261219T191109Z_C09_diagnosticar.txt).
-La tabla la tenía el SID 176, MODULE L8-C09, ACTION cobros, en estado INACTIVE desde hacía 7 s y con PAGO_PENDIENTE en modo RX(3); ese RX(3) es lo que impide el TM exclusivo del ALTER (evidencia: 20261219T191109Z_C09_diagnosticar.txt).
-El SELECT ... FOR UPDATE NOWAIT también falló al instante, con ORA-00054 y ORA-40097 y el XID 7.11.1096 (evidencia: 20261219T191107Z_C09_entender.txt).
-Para encontrar al bloqueador, el propio mensaje de ORA-00054 da el recurso (aquí 458763 y 1096 para el TX, y 76888 y 0 para la tabla) y con eso se cruza con GV$LOCK y GV$SESSION (misma evidencia).
+   El ALTER TABLE falló con ORA-00054 sobre un bloqueo TM (recurso 76888, "Table"), porque el DDL necesita la tabla en exclusiva y no pudo esperar: ddl_lock_timeout valía 0, así que no espera ni un segundo (evidencia: 20261219T191107Z_C09_entender.txt y 20261219T191109Z_C09_diagnosticar.txt).
+   La tabla la tenía el SID 176, MODULE L8-C09, ACTION cobros, en estado INACTIVE desde hacía 7 s y con PAGO_PENDIENTE en modo RX(3); ese RX(3) es lo que impide el TM exclusivo del ALTER (evidencia: 20261219T191109Z_C09_diagnosticar.txt).
+   El SELECT ... FOR UPDATE NOWAIT también falló al instante, con ORA-00054 y ORA-40097 y el XID 7.11.1096 (evidencia: 20261219T191107Z_C09_entender.txt).
+   Para encontrar al bloqueador, el propio mensaje de ORA-00054 da el recurso (aquí 458763 y 1096 para el TX, y 76888 y 0 para la tabla) y con eso se cruza con GV$LOCK y GV$SESSION (misma evidencia).
 2. ¿Qué filas cogió el segundo cobrador con SKIP LOCKED y cuántos segundos esperó el ALTER TABLE con DDL_LOCK_TIMEOUT = 60? ¿Qué diferencia hay entre NOWAIT, WAIT n y SKIP LOCKED?
 
-El segundo cobrador con SKIP LOCKED cogió los pagos 3, 4, 5 y 6 (importes 30, 40, 50 y 60), y se saltó el 1 y el 2 que tenía reservados la sesión de cobros (evidencia: 20261219T191119Z_C09_solucionar.txt).
-El ALTER TABLE con ddl_lock_timeout = 60 esperó 5,25 s (Elapsed: 00:00:05.25) hasta que el cobro cerró su sesión, y entonces terminó con "Table altered" (misma evidencia).
-Con mis palabras: NOWAIT falla al instante si la fila está ocupada; WAIT n espera hasta n segundos y si no la consigue falla; SKIP LOCKED no espera, simplemente salta las filas ocupadas y sigue con las libres, que es lo que quiere una cola de trabajo (evidencia: 20261219T191124Z_C09_observar.txt).
-Ojo con no mezclarlos: NOWAIT, WAIT n y SKIP LOCKED son cláusulas de SELECT ... FOR UPDATE; el tiempo de espera del DDL es otro parámetro aparte, ddl_lock_timeout, que se pone en la sesión del script de mantenimiento (evidencia: 20261219T191124Z_C09_observar.txt).
+   El segundo cobrador con SKIP LOCKED cogió los pagos 3, 4, 5 y 6 (importes 30, 40, 50 y 60), y se saltó el 1 y el 2 que tenía reservados la sesión de cobros (evidencia: 20261219T191119Z_C09_solucionar.txt).
+   El ALTER TABLE con ddl_lock_timeout = 60 esperó 5,25 s (Elapsed: 00:00:05.25) hasta que el cobro cerró su sesión, y entonces terminó con "Table altered" (misma evidencia).
+   NOWAIT falla al instante si la fila está ocupada; WAIT n espera hasta n segundos y si no la consigue falla; SKIP LOCKED no espera, simplemente salta las filas ocupadas y sigue con las libres, que es lo que quiere una cola de trabajo (evidencia: 20261219T191124Z_C09_observar.txt).
+   NOWAIT, WAIT n y SKIP LOCKED son cláusulas de SELECT ... FOR UPDATE; el tiempo de espera del DDL es otro parámetro aparte, ddl_lock_timeout, que se pone en la sesión del script de mantenimiento (evidencia: 20261219T191124Z_C09_observar.txt).
 
 ## Parte B · C13 · SAVEPOINT y LOCK TABLE
 1. Saldos de 501, 502 y 503 antes y después del arreglo. ¿Qué deshace ROLLBACK TO SAVEPOINT, qué deja y por qué la transacción sigue abierta?
@@ -132,7 +132,6 @@ PREGUNTA 1
 En mi caso la carga necesitaba 5651 bloques y 44.1 MB de undo, con 200000 rows updated, y esa cifra sale ya con el undo ampliado (evidencia: 20261219T195627Z_C06_validar.txt).
 Cuando falló, el undo era UNDO_L8 de 10 MB y AUT NO (evidencia: 20261219T195610Z_C06_provocar.txt y 20261219T195614Z_C06_diagnosticar.txt), así que necesitaba más de cuatro veces el espacio disponible.
 El fallo fue ORA-30036: unable to extend segment by 8 in undo tablespace 'UNDO_L8', con Elapsed 00:00:01.29 (evidencia: 20261219T195613Z_C06_entender.txt).
-Ese error quiere decir que el tablespace de undo se quedó sin sitio para crecer y la sentencia no pudo reservar más; lo que haría es darle más espacio al tablespace o esperar a que las transacciones abiertas confirmen para liberar (fuente: [docs.oracle.com/error-help/db/ora-30036/](https://docs.oracle.com/error-help/db/ora-30036/)).
 En diagnosticar vi UNEXPIRED 8.4 MB y EXPIRED 0.6 MB, y en V$UNDOSTAT franja 19:54: UNDOBLKS 1006, ORA_01555 0 y SIN_ESPACIO 1 (evidencia: 20261219T195614Z_C06_diagnosticar.txt); la fila de las 19:44 que sale en la misma consulta (10931 bloques y un ORA_01555) la descarto porque corresponde a la franja del caso C05, no a esta carga.
 
 PREGUNTA 2
