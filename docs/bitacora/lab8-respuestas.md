@@ -54,7 +54,16 @@ CÓMO SE RELLENA
 
 ## Parte B · C04 · La actualización perdida
 1. Saldo esperado y saldo obtenido. Dibuja (en texto) la secuencia de lecturas y escrituras que pierde el ingreso.
+
+   El saldo esperado era 1300 y el obtenido 1200: se perdió un ingreso de 100, sin error ni espera (evidencia: 20261219T184234Z_C04_entender.txt).
+   Secuencia en texto: I1 empieza a 0,7 s y lee 1000; I2 empieza a 1,3 s y lee 1000 (I1 aún no ha confirmado); I1 termina a 1,7 s; I3 empieza a 1,8 s y lee 1100 (ya ve lo de I1, no lo de I2); I2 termina a 2,3 s y escribe 1100 (1000 + 100), el mismo valor que ya había, por eso su ingreso no suma; I3 termina a 2,9 s y escribe 1200.
+   Por eso el final es 1200 y no 1300: I2 leyó antes de que I1 confirmara y luego sobrescribió con v_saldo + p_importe calculado sobre 1000 (evidencia: 20261219T184308Z_C04_diagnosticar.txt).
+   El diagnóstico lo confirma: ESPERANDO_TX = 0, el código lee sin FOR UPDATE y escribe v_saldo + p_importe; ORA_ROWSCN es 7392535 con cambio a las 18:42:31, que corresponde al último cambio, el de I3 (misma evidencia).
 2. Compara SELECT ... FOR UPDATE, UPDATE atómico y control optimista con versión: qué ganas y qué pierdes con cada uno.
+
+   FOR UPDATE (pesimista): serializa la fila y evita el lost update, pero hace esperar; en tu validar los tres ingresos tardan 4 s porque se serializan, y vale cuando hay que leer para decidir antes de escribir (evidencia: 20261219T184400Z_C04_solucionar.txt y 20261219T184425Z_C04_validar.txt).
+   UPDATE atómico (SET saldo = saldo + x sin lectura previa): no pierde actualizaciones porque bloquea la fila solo durante la sentencia, así que la espera es mínima; solo vale si no hay que decidir con el valor leído, por ejemplo validar un límite antes de sumar (evidencia: 20261219T184446Z_C04_observar.txt, que lista las tres curas).
+   Control optimista con VERSION (WHERE version = :v_leida): no mantiene bloqueos largos y detecta el conflicto cuando 0 filas se actualizan, pero la aplicación tiene que reintentar y añadir la columna VERSION (evidencia: 20261219T184446Z_C04_observar.txt, para la lista de curas y la condición WHERE version = :v_leida).
 
 ## Parte B · C09 · ORA-00054 y la cola de pagos
 1. ¿Qué sesión, MODULE/ACTION y modo (LOCKED_MODE) tenía la tabla cuando falló el ALTER TABLE? ¿Cuánto valía DDL_LOCK_TIMEOUT?
