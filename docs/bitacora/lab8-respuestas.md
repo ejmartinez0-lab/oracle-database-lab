@@ -145,6 +145,16 @@ Además, UNDO_L8 figura como NOGUARANTEE (evidencia: 20261219T195614Z_C06_diagno
 1. ¿Qué valores tenían las cuentas 1 y 2 tras la caída y por qué una sobrevive y la otra no? Copia las líneas del alert log que lo prueban.
 2. ¿Qué parte hace el roll forward (redo) y qué parte el rollback (undo)? ¿Por qué no hubo que restaurar nada?
 
+**Respuesta 1.** Tras la caída, la cuenta 1 quedó en 1111 y la cuenta 2 en 1000 (evidencia: `20261219T200441Z_C12_validar.txt`). La cuenta 1 sobrevive porque su cambio se confirmó con COMMIT antes de la caída: el log writer fuerza el redo a disco aunque los bloques de datos todavía no se hayan escrito. La cuenta 2 no sobrevive porque el cambio a 2222 no tenía COMMIT y, al abrir, la instancia lo trata como una transacción activa y lo revierte (evidencia: `20261219T200443Z_C12_observar.txt`). El alert log lo prueba con estas líneas del 2026-12-19 (evidencia: `20261219T200437Z_C12_solucionar.txt`):
+
+- `20:04:29 Started redo application at`
+- `20:04:29 Completed redo application of 9.12MB`
+- `20:04:30 Completed crash recovery at`
+
+Demuestran que la instancia se recuperó sola al abrir, sin intervención mía.
+
+**Respuesta 2.** El roll forward es la fase de «redo application»: reaplicó 9.12 MB de redo, rehaciendo todos los cambios, también los no confirmados, para dejar los ficheros de datos en el estado del momento de la caída (evidencia: `20261219T200437Z_C12_solucionar.txt`). El rollback es el undo: después deshace lo que no tenía COMMIT, en mi caso el 2222 de la cuenta 2 (evidencia: `20261219T200443Z_C12_observar.txt`). No hubo que restaurar nada porque los ficheros de datos, los redo logs y el undo estaban intactos, y los redo logs en línea contenían todo lo necesario. Fue una recuperación de instancia, automática al abrir, y no una recuperación de medios con copias de seguridad.
+
 ## Parte C · C15 · Flashback, undo temporal y cambio de undo
 1. SCN anotado, filas de la cuenta 77 antes del borrado, después y recuperadas con AS OF SCN. ¿Hasta cuándo habrías podido recuperarlas?
 2. Redo generado por la carga en la tabla temporal con TEMP_UNDO_ENABLED = FALSE y = TRUE. Al cambiar UNDO_TABLESPACE, ¿qué estado tenían los segmentos del undo antiguo y del nuevo?
