@@ -2,6 +2,5 @@ config.env
 backups/
 config/.env
 scripts/t6/salidas/
-RUTA
 *.ora
-*.ora
+scripts/t8/salidas/
