@@ -111,6 +111,19 @@ En mi caso el ingreso de 500 se mantuvo y la cuenta 1 queda en 1500 con 0 sesion
 1. Tamaño del undo, AUTOEXTENSIBLE, UNDO_RETENTION y a qué segundo falló el informe. ¿Qué dicen MAXQUERYLEN y SSOLDERRCNT de V$UNDOSTAT?
 2. ¿Quién sufre el error y quién lo provoca? ¿Por qué RETENTION GUARANTEE no es gratis?
 
+PREGUNTA 1
+En mi caso el undo es UNDO_L8 de 10 MB, con AUT NO y MAX_MB 0, y undo_retention está en 900 s (evidencia: 20261219T194848Z_C05_diagnosticar.txt). Ese 900 s es un objetivo que Oracle intenta respetar, pero con 10 MB que no pueden crecer no se puede sostener: en cuanto el escritor necesita reutilizar undo para seguir trabajando lo hace, y la imagen vieja que el lector necesitaba se pierde.
+El informe falló con ORA-01555, con Elapsed 00:00:20.30 y tras leer 1 fila, sobre el segmento `_SYSSMU16_1491473392$` (evidencia: 20261219T194846Z_C05_entender.txt); la hora del alert log, las 19:48:46, sale de mi consulta al alert log en 20261219T194848Z_C05_diagnosticar.txt.
+En mi consulta a V$UNDOSTAT, franja 19:44–19:48, SSOLDERRCNT vale 1, NOSPACEERRCNT vale 0 y UNDOBLKS vale 6368 (evidencia: 20261219T194848Z_C05_diagnosticar.txt); SSOLDERRCNT cuenta los ORA-01555 del lector y NOSPACEERRCNT los del escritor, que aquí no saltó.
+MAXQUERYLEN vale 0 en mi salida, así que no sirvió para medir esos 20 s, y TUNED_UNDORETENTION marca 24 s en esa franja (evidencia: 20261219T194928Z_C05_observar.txt).
+
+PREGUNTA 2
+En mi caso el que sufre es el lector, el informe, que falló con ORA-01555; los que lo provocan son los escritores, los lotes, que terminaron bien en 4,21 s (evidencia: 20261219T194846Z_C05_entender.txt).
+La razón es que sus commits liberan el undo, y la lectura consistente del informe necesitaba justo ese undo; por eso confirmar más a menudo, lejos de ayudar, lo empeora.
+En mi diagnóstico el undo estaba casi todo UNEXPIRED, unos 9 MB de 10 (evidencia: 20261219T194848Z_C05_diagnosticar.txt).
+Sobre RETENTION GUARANTEE: no es gratis porque con GUARANTEE Oracle no reutiliza el undo UNEXPIRED, el lector gana, pero al escritor le puede faltar espacio y recibir ORA-30036, que es el caso C06; en mi caso el fichero es fijo, así que la retención es un objetivo que Oracle no asegura (esto es razonamiento mío, no lo saco de la columna RETENTION de mi diagnóstico).
+Con el arreglo de 200 MB con autoextensión y undo_retention de 1800 s, validar dio INFORME OK con 200000 filas leídas y tres OK (evidencia: 20261219T194854Z_C05_solucionar.txt y 20261219T194919Z_C05_validar.txt).
+
 ## Parte C · C06 · ORA-30036
 1. Bloques y MB de undo que necesitaba la carga (USED_UBLK) y tamaño del undo cuando falló.
 2. ¿Qué pasaría con la atomicidad si partieras la carga en lotes con COMMIT? ¿Cuándo lo aceptarías?
