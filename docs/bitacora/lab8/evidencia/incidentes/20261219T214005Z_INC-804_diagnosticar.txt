@@ -1,0 +1,29 @@
+== EVIDENCIA alumno=E014 hora=2026-12-19T21:40:05Z origen=t8/INC-804_diagnosticar
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-19T20:04:25 scn=8421770
+
+NAME                         VALUE
+---------------------------- --------------------
+temp_undo_enabled            FALSE
+undo_retention               300
+undo_tablespace              UNDO_L8
+
+TABLESPACE_N         MB AUT     MAX_MB RETENTION
+------------ ---------- --- ---------- -----------
+UNDOTBS1            445 YES   33554432 NOGUARANTEE
+UNDO_L8              10 NO           0 NOGUARANTEE
+
+TABLESPACE_N STATUS            MB
+------------ --------- ----------
+UNDOTBS1     EXPIRED         30.1
+UNDOTBS1     UNEXPIRED       11.1
+UNDO_L8      EXPIRED           .6
+UNDO_L8      UNEXPIRED         .6
+
+DESDE HASTA   UNDOBLKS   TXNCOUNT MAXQUERYLEN RETENCION_AJUSTADA  ORA_01555  ORA_30036
+----- ----- ---------- ---------- ----------- ------------------ ---------- ----------
+21:34 21:40          3        109           0               2400          0          0
+21:24 21:34         58         78        1218               2400          0          0
+21:14 21:24       4917        382         592                109          0          0
+21:04 21:14       4876        719           0               2400          0          0
+20:54 21:04        234        196           0               2400          0          0
+20:44 20:54         58        137           0                900          0          0

@@ -1,0 +1,17 @@
+== EVIDENCIA alumno=E014 hora=2026-12-19T21:38:18Z origen=t8/INC-801_diagnosticar
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-19T20:04:25 scn=8421399
+
+== Árbol de bloqueos (raíz = bloqueador; debajo, quien le espera)
+
+ARBOL                  USUARIO  MODULO     ACCION          STATUS    SEG_ESTADO EVENTO                         OBJETO
+---------------------- -------- ---------- --------------- --------- ---------- ------------------------------ ------------
+211,29976              U8       INC-801    pantalla        INACTIVE          78 SQL*Net message from client
+  51,19392             U8       INC-801    transferencia   ACTIVE            75 enq: TX - row lock contention  CUENTA
+  56,56383             U8       INC-801    transferencia   ACTIVE            75 enq: TX - row lock contention  CUENTA
+  222,55820            U8       INC-801    transferencia   ACTIVE            76 enq: TX - row lock contention  CUENTA
+
+== Bloqueadores raíz y la orden para terminarlos (compruébalo antes: su transacción se DESHARÁ)
+
+ORDEN                                                      LE_ESPERAN
+---------------------------------------------------------- ----------
+ALTER SYSTEM KILL SESSION '211,29976' IMMEDIATE;                    3

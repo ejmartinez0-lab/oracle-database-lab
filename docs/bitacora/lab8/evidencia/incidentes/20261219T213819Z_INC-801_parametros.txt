@@ -1,0 +1,18 @@
+== EVIDENCIA alumno=E014 hora=2026-12-19T21:38:19Z origen=t8/INC-801_parametros
+== EVIDENCIA contenedor=d1d9aadc0fa5 dbid=1509902213 arranque=2026-12-19T20:04:25 scn=8421403
+
+NAME                             VALUE          ISDEFAULT PDB   SISTEMA
+-------------------------------- -------------- --------- ----- ---------
+ddl_lock_timeout                 0              TRUE      TRUE  IMMEDIATE
+fast_start_mttr_target           0              TRUE      FALSE IMMEDIATE
+max_idle_blocker_time            0              FALSE     TRUE  IMMEDIATE
+max_idle_time                    0              TRUE      TRUE  IMMEDIATE
+priority_txns_high_wait_target   2147483647     TRUE      TRUE  IMMEDIATE
+priority_txns_mode               ROLLBACK       TRUE      TRUE  IMMEDIATE
+processes                        200            FALSE     FALSE IMMEDIATE
+sessions                         322            TRUE      TRUE  IMMEDIATE
+temp_undo_enabled                FALSE          TRUE      TRUE  IMMEDIATE
+transactions                     354            TRUE      FALSE FALSE
+txn_priority                     HIGH           TRUE      FALSE FALSE
+undo_retention                   2400           FALSE     TRUE  IMMEDIATE
+undo_tablespace                  UNDO_L8        FALSE     TRUE  IMMEDIATE
